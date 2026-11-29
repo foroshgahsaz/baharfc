@@ -16,16 +16,12 @@
             'topbar-search--mobile-icon' => $mobileSearchIconEnabled ?? true,
         ]) id="shopSearch">
             @if ($mobileSearchIconEnabled ?? true)
-                <button type="button" class="mobile-search-trigger" id="mobileSearchOpen" aria-expanded="false" aria-controls="mobileSearchSheet" aria-label="جستجو">
+                <button type="button" class="mobile-search-trigger" id="mobileSearchOpen" aria-expanded="false" aria-controls="mobileSearchPanel" aria-label="جستجو">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2"/></svg>
                 </button>
             @endif
-            <div class="topbar-search-inner" id="mobileSearchSheet">
-                <div class="mobile-search-sheet-head">
-                    <span>جستجوی محصولات</span>
-                    <button type="button" class="mobile-search-close" id="mobileSearchClose" aria-label="بستن جستجو">×</button>
-                </div>
-                <livewire:shop.search-bar />
+            <div class="topbar-search-inner" id="topbarSearchInner">
+                <livewire:shop.search-bar wire:key="header-search" />
             </div>
         </div>
 

@@ -9,6 +9,8 @@ class SearchBar extends Component
 {
     public string $q = '';
 
+    public string $placeholder = 'جستجوی محصولات ...';
+
     /** @var array<int, array{id: int, name: string, slug: string, formatted_price: string}> */
     public array $results = [];
 

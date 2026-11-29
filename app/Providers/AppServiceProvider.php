@@ -114,6 +114,16 @@ class AppServiceProvider extends ServiceProvider
                 $view->with('mobileBottomNavItems', ShopMobileNav::resolvedBottomNavItems());
             }
 
+            try {
+                $view->with('mobileSearchHub', \App\Support\MobileSearchHub::data());
+            } catch (\Throwable) {
+                $view->with('mobileSearchHub', [
+                    'popular' => [],
+                    'categories' => collect(),
+                    'site_name' => config('app.name'),
+                ]);
+            }
+
             $cart = app(CartService::class);
             $view->with('cartItemCount', $cart->itemCount());
             $view->with('cartSubtotal', $cart->subtotal());

@@ -2,7 +2,7 @@
     <input
         type="search"
         wire:model.live.debounce.250ms="q"
-        placeholder="جستجوی محصولات ..."
+        placeholder="{{ $placeholder }}"
         aria-label="جستجوی محصولات"
         autocomplete="off"
     >
