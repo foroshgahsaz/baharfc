@@ -121,6 +121,12 @@ class AppServiceProvider extends ServiceProvider
                     'popular' => [],
                     'categories' => collect(),
                     'site_name' => config('app.name'),
+                    'search_placeholder' => 'جستجوی محصولات ...',
+                    'show_popular' => true,
+                    'show_categories' => true,
+                    'popular_title' => 'جستجوهای پر تکرار',
+                    'categories_title' => 'دسته‌بندی‌ها',
+                    'promo' => ['enabled' => false],
                 ]);
             }
 

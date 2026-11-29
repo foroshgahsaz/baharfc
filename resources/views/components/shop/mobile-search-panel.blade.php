@@ -8,7 +8,12 @@
     ];
     $popular = $hub['popular'] ?? [];
     $categories = $hub['categories'] ?? collect();
-    $siteName = $hub['site_name'] ?? config('app.name');
+    $searchPlaceholder = $hub['search_placeholder'] ?? 'جستجوی محصولات ...';
+    $popularTitle = $hub['popular_title'] ?? 'جستجوهای پر تکرار';
+    $categoriesTitle = $hub['categories_title'] ?? 'دسته‌بندی‌ها';
+    $promo = $hub['promo'] ?? ['enabled' => false];
+    $showPopular = $hub['show_popular'] ?? true;
+    $showCategories = $hub['show_categories'] ?? true;
 @endphp
 
 <div id="mobileSearchPanel" class="mobile-search-panel" hidden aria-hidden="true">
@@ -19,16 +24,16 @@
         <div class="mobile-search-panel-field" id="mobileSearchSheet">
             <livewire:shop.search-bar
                 wire:key="mobile-search-overlay"
-                :placeholder="'جستجو در تمام محصولات ' . $siteName . '…'"
+                :placeholder="$searchPlaceholder"
             />
         </div>
     </header>
 
-    @if ($popular !== [])
-        <section class="mobile-search-panel-block" aria-label="جستجوهای پرتکرار">
+    @if ($showPopular && $popular !== [])
+        <section class="mobile-search-panel-block" aria-label="{{ $popularTitle }}">
             <h2 class="mobile-search-panel-title">
                 <span class="mobile-search-panel-title-icon" aria-hidden="true">🔔</span>
-                جستجوهای پر تکرار
+                {{ $popularTitle }}
             </h2>
             <div class="mobile-search-panel-chips">
                 @foreach ($popular as $term)
@@ -41,21 +46,25 @@
         </section>
     @endif
 
-    <a href="{{ route('products.index', ['sort' => 'price_desc']) }}" class="mobile-search-panel-promo">
-        <div class="mobile-search-panel-promo-text">
-            <span>فروش ویژه</span>
-            <strong>تخفیف‌های شگفت‌انگیز {{ $siteName }}</strong>
-        </div>
-        <span class="mobile-search-panel-promo-cta">مشاهده کالاها</span>
-    </a>
+    @if (($promo['enabled'] ?? false))
+        <a href="{{ $promo['url'] ?? route('products.index') }}" class="mobile-search-panel-promo">
+            <div class="mobile-search-panel-promo-text">
+                @if (! empty($promo['badge']))
+                    <span>{{ $promo['badge'] }}</span>
+                @endif
+                <strong>{{ $promo['title'] ?? '' }}</strong>
+            </div>
+            <span class="mobile-search-panel-promo-cta">{{ $promo['cta'] ?? 'مشاهده' }}</span>
+        </a>
+    @endif
 
-    @if ($categories->isNotEmpty())
-        <section class="mobile-search-panel-block" aria-label="دسته‌بندی‌ها">
+    @if ($showCategories && $categories->isNotEmpty())
+        <section class="mobile-search-panel-block" aria-label="{{ $categoriesTitle }}">
             <h2 class="mobile-search-panel-title">
                 <span class="mobile-search-panel-title-icon mobile-search-panel-title-icon--grid" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z" fill="currentColor"/></svg>
                 </span>
-                دسته‌بندی‌ها
+                {{ $categoriesTitle }}
             </h2>
             <div class="mobile-search-panel-categories">
                 @foreach ($categories as $category)
