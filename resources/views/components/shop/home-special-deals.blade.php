@@ -2,6 +2,7 @@
 
 @php
     use App\Support\JalaliDate;
+    $amazingDotCount = min(5, max(1, (int) ceil($specialDealProducts->count() / 1.5)));
 @endphp
 
 @if ($specialDealProducts->isNotEmpty())
@@ -57,6 +58,17 @@
             </div>
 
             <span class="amazing-products-fade" aria-hidden="true"></span>
+
+            <div class="amazing-mobile-dots fs-mobile-slider-dots" data-amazing-deals-progress>
+                @for ($i = 0; $i < $amazingDotCount; $i++)
+                    <button
+                        type="button"
+                        data-amazing-deals-dot
+                        aria-label="بخش {{ $i + 1 }} پیشنهاد شگفت‌انگیز"
+                        @if ($i === 0) data-active aria-current="true" @endif
+                    ></button>
+                @endfor
+            </div>
 
             <div class="amazing-slider-nav">
                 <button type="button" class="amazing-nav-arrow" data-amazing-deals-prev aria-label="قبلی">

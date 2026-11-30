@@ -27,6 +27,8 @@ const initAmazingDeals = () => {
 
         const prev = $('[data-amazing-deals-prev]', section);
         const next = $('[data-amazing-deals-next]', section);
+        const dots = $$('[data-amazing-deals-dot]', section);
+        const dotContainer = $('[data-amazing-deals-progress]', section);
         const rtl = getComputedStyle(track).direction === 'rtl';
 
         const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
@@ -61,7 +63,34 @@ const initAmazingDeals = () => {
             next?.toggleAttribute('disabled', current >= max - 1);
             section.classList.toggle('amazing-section--scrollable', canScroll);
             section.classList.toggle('amazing-section--fade-left', canScroll && current < max - 8);
+
+            if (dotContainer) {
+                dotContainer.hidden = max <= 1;
+            }
+
+            if (dots.length > 0) {
+                const ratio = max > 0 ? current / max : 0;
+                const active = Math.round(ratio * (dots.length - 1));
+
+                dots.forEach((dot, index) => {
+                    const isActive = index === active;
+                    dot.toggleAttribute('data-active', isActive);
+                    if (isActive) {
+                        dot.setAttribute('aria-current', 'true');
+                    } else {
+                        dot.removeAttribute('aria-current');
+                    }
+                });
+            }
         };
+
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                const end = maxScroll();
+                const target = (index / Math.max(dots.length - 1, 1)) * end;
+                scrollTo(target);
+            });
+        });
 
         track.addEventListener('scroll', sync, { passive: true });
 
