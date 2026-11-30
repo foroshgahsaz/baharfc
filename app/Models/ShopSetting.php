@@ -32,6 +32,18 @@ class ShopSetting extends Model
         'mobile_header_search_icon',
         'mobile_bottom_nav_enabled',
         'mobile_bottom_nav_items',
+        'mobile_search_suggestions',
+        'mobile_search_placeholder',
+        'mobile_search_show_popular',
+        'mobile_search_popular_title',
+        'mobile_search_show_categories',
+        'mobile_search_category_limit',
+        'mobile_search_categories_title',
+        'mobile_search_promo_enabled',
+        'mobile_search_promo_badge',
+        'mobile_search_promo_title',
+        'mobile_search_promo_cta',
+        'mobile_search_promo_url',
     ];
 
     protected function casts(): array
@@ -46,6 +58,11 @@ class ShopSetting extends Model
             'mobile_header_search_icon' => 'boolean',
             'mobile_bottom_nav_enabled' => 'boolean',
             'mobile_bottom_nav_items' => 'array',
+            'mobile_search_suggestions' => 'array',
+            'mobile_search_show_popular' => 'boolean',
+            'mobile_search_show_categories' => 'boolean',
+            'mobile_search_category_limit' => 'integer',
+            'mobile_search_promo_enabled' => 'boolean',
         ];
     }
 

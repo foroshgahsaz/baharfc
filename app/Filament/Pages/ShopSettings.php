@@ -11,6 +11,8 @@ use App\Support\ShopMobileNav;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\ColorPicker;
 use App\Filament\Forms\Components\MediaPicker;
+use App\Support\MobileSearchHub;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -147,6 +149,78 @@ class ShopSettings extends Page implements HasSchemas
                     ->default(ShopMobileNav::DEFAULT_BOTTOM_ITEMS)
                     ->columns(2)
                     ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_bottom_nav_items'))
+                    ->columnSpanFull(),
+                TextInput::make('mobile_search_placeholder')
+                    ->label('متن placeholder جستجو (موبایل)')
+                    ->maxLength(255)
+                    ->placeholder('جستجو در تمام محصولات …')
+                    ->helperText('در پنل جستجوی موبایل داخل نوار جستجو نمایش داده می‌شود.')
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_placeholder'))
+                    ->columnSpanFull(),
+                Toggle::make('mobile_search_show_popular')
+                    ->label('نمایش بخش جستجوهای پرتکرار')
+                    ->default(true)
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_show_popular'))
+                    ->columnSpanFull(),
+                TextInput::make('mobile_search_popular_title')
+                    ->label('عنوان بخش جستجوهای پرتکرار')
+                    ->default('جستجوهای پر تکرار')
+                    ->maxLength(120)
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_popular_title'))
+                    ->columnSpanFull(),
+                TagsInput::make('mobile_search_suggestions')
+                    ->label('عبارت‌های جستجوی پرتکرار')
+                    ->placeholder('عبارت جدید')
+                    ->default(MobileSearchHub::defaultPopularTerms())
+                    ->splitKeys(['Tab', ','])
+                    ->helperText('هر برچسب یک کلیک سریع در پنل جستجو است. خالی بماند = لیست پیش‌فرض.')
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_suggestions'))
+                    ->columnSpanFull(),
+                Toggle::make('mobile_search_show_categories')
+                    ->label('نمایش گرید دسته‌بندی در پنل جستجو')
+                    ->default(true)
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_show_categories'))
+                    ->columnSpanFull(),
+                TextInput::make('mobile_search_categories_title')
+                    ->label('عنوان بخش دسته‌بندی‌ها')
+                    ->default('دسته‌بندی‌ها')
+                    ->maxLength(120)
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_categories_title'))
+                    ->columnSpanFull(),
+                TextInput::make('mobile_search_category_limit')
+                    ->label('تعداد دسته در پنل جستجو')
+                    ->numeric()
+                    ->minValue(1)
+                    ->maxValue(24)
+                    ->default(12)
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_category_limit')),
+                Toggle::make('mobile_search_promo_enabled')
+                    ->label('نمایش بنر تبلیغاتی در پنل جستجو')
+                    ->default(true)
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_promo_enabled'))
+                    ->columnSpanFull(),
+                TextInput::make('mobile_search_promo_badge')
+                    ->label('برچسب بالای بنر (مثلاً فروش ویژه)')
+                    ->default('فروش ویژه')
+                    ->maxLength(80)
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_promo_badge')),
+                Textarea::make('mobile_search_promo_title')
+                    ->label('متن اصلی بنر')
+                    ->rows(2)
+                    ->placeholder('تخفیف‌های شگفت‌انگیز …')
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_promo_title'))
+                    ->columnSpanFull(),
+                TextInput::make('mobile_search_promo_cta')
+                    ->label('متن دکمه بنر')
+                    ->default('مشاهده کالاها')
+                    ->maxLength(80)
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_promo_cta')),
+                TextInput::make('mobile_search_promo_url')
+                    ->label('لینک بنر')
+                    ->placeholder('/products?sort=price_desc')
+                    ->helperText('مسیر نسبی یا آدرس کامل؛ خالی = صفحه محصولات با مرتب‌سازی تخفیف.')
+                    ->maxLength(500)
+                    ->visible(fn (): bool => SchemaGuard::hasColumn('shop_settings', 'mobile_search_promo_url'))
                     ->columnSpanFull(),
                 Toggle::make('maintenance_enabled')->label('حالت در دست تعمیر')->columnSpanFull(),
                 Textarea::make('maintenance_message')

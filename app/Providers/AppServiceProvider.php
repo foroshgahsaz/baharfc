@@ -114,6 +114,22 @@ class AppServiceProvider extends ServiceProvider
                 $view->with('mobileBottomNavItems', ShopMobileNav::resolvedBottomNavItems());
             }
 
+            try {
+                $view->with('mobileSearchHub', \App\Support\MobileSearchHub::data());
+            } catch (\Throwable) {
+                $view->with('mobileSearchHub', [
+                    'popular' => [],
+                    'categories' => collect(),
+                    'site_name' => config('app.name'),
+                    'search_placeholder' => 'جستجوی محصولات ...',
+                    'show_popular' => true,
+                    'show_categories' => true,
+                    'popular_title' => 'جستجوهای پر تکرار',
+                    'categories_title' => 'دسته‌بندی‌ها',
+                    'promo' => ['enabled' => false],
+                ]);
+            }
+
             $cart = app(CartService::class);
             $view->with('cartItemCount', $cart->itemCount());
             $view->with('cartSubtotal', $cart->subtotal());

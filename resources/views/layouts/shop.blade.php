@@ -28,6 +28,8 @@
 
     <x-shop.site-header />
 
+    <x-shop.mobile-search-panel :hub="$mobileSearchHub ?? null" />
+
     <main @if (! empty($mainClass)) class="{{ $mainClass }}" @endif>
         @hasSection('content')
             @yield('content')

@@ -123,7 +123,9 @@ const initGallery = (root) => {
         overlay.setAttribute('aria-label', 'بزرگنمایی تصویر');
         overlay.innerHTML = `
             <button type="button" class="fs-product-zoom-close" aria-label="بستن">×</button>
-            <img src="${mainImg.src}" alt="${mainImg.alt || ''}" />
+            <div class="fs-product-zoom-stage">
+                <img src="${mainImg.src}" alt="${mainImg.alt || ''}" />
+            </div>
         `;
 
         const close = () => overlay.remove();

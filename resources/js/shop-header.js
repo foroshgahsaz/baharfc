@@ -53,15 +53,18 @@ document.addEventListener('DOMContentLoaded', () => {
     bindMobileSubmenuToggle('.nav-item--mega > .nav-link', ':scope > .mega-menu-panel');
 
     const mobileSearchOpen = document.getElementById('mobileSearchOpen');
-    const mobileSearchClose = document.getElementById('mobileSearchClose');
-    const mobileSearchSheet = document.getElementById('mobileSearchSheet');
+    const mobileSearchPanel = document.getElementById('mobileSearchPanel');
+    const mobileSearchPanelClose = document.getElementById('mobileSearchPanelClose');
 
     const setMobileSearchOpen = (open) => {
         document.body.classList.toggle('mobile-search-open', open);
         mobileSearchOpen?.setAttribute('aria-expanded', open ? 'true' : 'false');
-        mobileSearchSheet?.toggleAttribute('hidden', ! open);
+        mobileSearchPanel?.toggleAttribute('hidden', ! open);
+        mobileSearchPanel?.setAttribute('aria-hidden', open ? 'false' : 'true');
         if (open) {
-            mobileSearchSheet?.querySelector('input[type="search"]')?.focus();
+            const field = mobileSearchPanel?.querySelector('input[type="search"]')
+                ?? document.querySelector('#topbarSearchInner input[type="search"]');
+            field?.focus();
         }
     };
 
@@ -70,7 +73,13 @@ document.addEventListener('DOMContentLoaded', () => {
         setMobileSearchOpen(willOpen);
     });
 
-    mobileSearchClose?.addEventListener('click', () => setMobileSearchOpen(false));
+    mobileSearchPanelClose?.addEventListener('click', () => setMobileSearchOpen(false));
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && document.body.classList.contains('mobile-search-open')) {
+            setMobileSearchOpen(false);
+        }
+    });
 
     document.querySelectorAll('[data-mobile-bottom-key="search"]').forEach((link) => {
         link.addEventListener('click', (event) => {
