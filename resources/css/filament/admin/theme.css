@@ -17,3 +17,28 @@
 @theme {
     --font-sans: 'Abar Mid FaNum', ui-sans-serif, system-ui, sans-serif;
 }
+
+/* جلوگیری از اسکرول افقی و نوار خاکستری اضافی بین سایدبار و محتوا */
+html:has(body.fi-body) {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+body.fi-body {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+.fi-layout,
+.fi-main-ctn,
+.fi-main,
+.fi-page,
+.fi-page-main,
+.fi-body .fi-form {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+.fi-sidebar.fi-sidebar-open {
+    scrollbar-gutter: auto;
+}
