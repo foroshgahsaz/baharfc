@@ -19,7 +19,8 @@ html:has(body.lebasino-page) {
 }
 
 .lebasino-page main.container {
-    overflow-x: clip;
+    /* اجازهٔ full-bleed به سکشن‌های تمام‌عرض؛ اسکرول افقی روی html قیچی می‌شود */
+    overflow-x: visible;
     max-width: 100%;
 }
 
@@ -887,14 +888,15 @@ html:has(body.lebasino-page) {
     z-index: 1;
     flex: 1 1 auto;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     align-self: stretch;
-    width: calc(100vw - var(--amazing-banner-width));
-    max-width: calc(100vw - var(--amazing-banner-width));
+    width: auto;
+    max-width: none;
     min-width: 0;
     overflow: hidden;
     padding-block: 22px;
-    padding-inline: 24px 12px;
+    padding-inline: clamp(16px, 2.5vw, 28px) 12px;
 }
 
 .lebasino-page .amazing-products-track {
@@ -2495,6 +2497,15 @@ html:has(body.lebasino-page) {
     margin-inline: 0;
     padding-inline: 0;
     scroll-padding-inline: var(--home-carousel-bleed-pad);
+}
+
+.lebasino-page .home-carousel.home-carousel--full-bleed .home-carousel-style-1-shell {
+    padding-inline: 0;
+}
+
+.lebasino-page .home-carousel.home-carousel--full-bleed .home-carousel-style-1-heading,
+.lebasino-page .home-carousel.home-carousel--full-bleed .home-carousel-style-2-heading {
+    padding-inline: 0;
 }
 
 .lebasino-page .home-carousel-style-1-heading,
