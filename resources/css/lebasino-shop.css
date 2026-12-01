@@ -38,6 +38,8 @@
 }
 
 .lebasino-page .site-header {
+    max-width: 100%;
+    overflow-x: clip;
     background: #fff;
     box-shadow: 0 8px 30px rgba(30, 35, 50, 0.025);
 }
@@ -58,11 +60,6 @@
     white-space: nowrap;
     flex-shrink: 0;
     border: 0;
-}
-
-.lebasino-page .site-header {
-    max-width: 100%;
-    overflow-x: clip;
 }
 
 .lebasino-page .topbar-search {
