@@ -11,7 +11,7 @@ class SearchBar extends Component
 
     public string $placeholder = 'جستجوی محصولات ...';
 
-    /** @var array<int, array{id: int, name: string, slug: string, formatted_price: string}> */
+    /** @var array<int, array{id: int, name: string, slug: string, formatted_price: string, image_url: ?string}> */
     public array $results = [];
 
     public bool $open = false;
@@ -43,6 +43,7 @@ class SearchBar extends Component
                 'name' => $product->name,
                 'slug' => $product->slug,
                 'formatted_price' => $product->formattedPrice(),
+                'image_url' => $product->imageUrl(),
             ])
             ->all();
 
