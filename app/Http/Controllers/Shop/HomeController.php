@@ -64,7 +64,7 @@ class HomeController extends Controller
             'latestProducts' => $latestProducts,
             'specialDealProducts' => $specialDealProducts,
             'homeCarousels' => HomePageCarousels::groupedByAnchor(),
-            'mainClass' => 'container',
+            'mainClass' => 'container home-main',
         ]);
     }
 }

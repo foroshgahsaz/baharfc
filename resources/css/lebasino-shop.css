@@ -418,10 +418,28 @@ html:has(body.lebasino-page) {
     overflow: hidden;
 }
 
+/* فاصلهٔ بین سکشن‌های صفحه اصلی */
+.lebasino-page main.home-main > * + * {
+    margin-top: 100px;
+}
+
+.lebasino-page main.home-main > .hero,
+.lebasino-page main.home-main > .fs-category-carousel,
+.lebasino-page main.home-main > .amazing-section,
+.lebasino-page main.home-main > .home-carousel {
+    margin-top: 0;
+}
+
 .lebasino-page .fs-category-carousel {
+    --fs-category-bleed: max(0px, calc((100vw - 100%) / 2));
+    --fs-category-pad: clamp(16px, 3.5vw, 48px);
+
     position: relative;
-    width: 100%;
-    margin-top: 47px;
+    width: calc(100% + (2 * var(--fs-category-bleed)));
+    max-width: 100vw;
+    margin-inline: calc(-1 * var(--fs-category-bleed));
+    padding-inline: var(--fs-category-pad);
+    box-sizing: border-box;
     overflow: hidden;
 }
 
@@ -566,17 +584,20 @@ html:has(body.lebasino-page) {
 }
 
 .lebasino-page .fs-category-carousel-track.rail {
-    --fs-category-card-width: 150.6px;
+    --fs-category-gap: 24px;
+  /* ۶ کارت کامل + نصف کارت هفتم */
+    --fs-category-card-width: calc((100% - (6 * var(--fs-category-gap))) / 6.5);
 
     display: flex;
     flex-wrap: nowrap;
-    gap: 33px;
+    gap: var(--fs-category-gap);
     margin-top: 30px;
-    padding-inline: 4.5px;
-    scroll-padding-inline: 4.5px;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
 }
@@ -724,7 +745,7 @@ html:has(body.lebasino-page) {
     width: calc(100% + (2 * var(--amazing-section-bleed)));
     max-width: 100vw;
     min-height: 410px;
-    margin-top: 47px;
+    margin-top: 0;
     margin-inline: calc(-1 * var(--amazing-section-bleed));
     padding-inline: 0;
     overflow: hidden;
@@ -1455,8 +1476,8 @@ html:has(body.lebasino-page) {
         padding: 0 12px;
     }
 
-    .lebasino-page .fs-category-carousel {
-        margin-top: 24px;
+    .lebasino-page main.home-main > * + * {
+        margin-top: 56px;
     }
 
     .lebasino-page .fs-category-carousel-heading {
@@ -1499,12 +1520,12 @@ html:has(body.lebasino-page) {
     }
 
     .lebasino-page .fs-category-carousel-track.rail {
-        --fs-category-card-width: 88.34px;
+        --fs-category-gap: 16px;
+        --fs-category-card-width: calc((100% - (2 * var(--fs-category-gap))) / 2.65);
 
-        gap: 24px;
-        margin: 24px -24px 0;
-        padding-inline: 30px 24px;
-        scroll-padding-inline-start: 30px;
+        margin-top: 24px;
+        padding-inline: 0;
+        scroll-padding-inline: 0;
     }
 
     .lebasino-page .fs-category-carousel-track > .fs-category-carousel-card {
@@ -1556,7 +1577,7 @@ html:has(body.lebasino-page) {
         max-width: 100vw;
         margin-inline: calc(-1 * var(--amazing-section-bleed));
         min-height: 0;
-        margin-top: 24px;
+        margin-top: 0;
         padding: 16px 0 20px;
         gap: 14px;
         background: linear-gradient(165deg, var(--amazing-brand) 0%, var(--amazing-brand-deep) 100%);
@@ -2475,7 +2496,7 @@ html:has(body.lebasino-page) {
 /* کاروسل‌های قابل تنظیم صفحه اصلی */
 .lebasino-page .home-carousel {
     width: 100%;
-    margin-top: 48px;
+    margin-top: 0;
     overflow-x: clip;
     max-width: 100%;
 }
