@@ -4,7 +4,7 @@
     use App\Support\JalaliDate;
 @endphp
 
-<section class="home-carousel home-carousel-style-1" data-slider aria-label="{{ $section->title }}">
+<section class="home-carousel home-carousel-style-1 home-carousel--full-bleed" data-slider aria-label="{{ $section->title }}">
     <header class="home-carousel-style-1-heading">
         <div class="home-carousel-style-1-title">
             <span class="home-carousel-style-1-icon" aria-hidden="true">
