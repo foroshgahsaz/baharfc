@@ -95,9 +95,9 @@ class BlogPostResource extends Resource
                     ->label('محتوا')
                     ->required()
                     ->columnSpanFull(),
-                Select::make('tags')
+                Select::make('blogTags')
                     ->label('برچسب‌ها')
-                    ->relationship('tags', 'name')
+                    ->relationship('blogTags', 'name')
                     ->multiple()
                     ->searchable()
                     ->preload()
@@ -106,7 +106,7 @@ class BlogPostResource extends Resource
                         TextInput::make('slug')->label('نامک')->required()->maxLength(120),
                     ])
                     ->helperText('مدیریت برچسب‌ها مثل تاکنونومی وردپرس')
-                    ->visible(fn (): bool => SchemaGuard::hasTable('blog_tags'))
+                    ->visible(fn (): bool => self::blogTagsRelationReady())
                     ->columnSpanFull(),
                 TextInput::make('meta_title')
                     ->label('عنوان SEO'),
@@ -162,5 +162,14 @@ class BlogPostResource extends Resource
             'create' => CreateBlogPost::route('/create'),
             'edit' => EditBlogPost::route('/{record}/edit'),
         ];
+    }
+
+    public static function blogTagsRelationReady(): bool
+    {
+        if (! SchemaGuard::hasTable('blog_tags') || ! SchemaGuard::hasTable('blog_post_blog_tag')) {
+            return false;
+        }
+
+        return is_callable([BlogPost::class, 'blogTags']);
     }
 }

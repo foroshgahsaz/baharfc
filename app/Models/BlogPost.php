@@ -24,7 +24,6 @@ class BlogPost extends Model
         'status',
         'meta_title',
         'meta_description',
-        'tags',
         'allow_comments',
         'is_featured',
         'is_published',
@@ -63,9 +62,15 @@ class BlogPost extends Model
         return $this->belongsTo(User::class, 'author_id');
     }
 
-    public function tags(): BelongsToMany
+    public function blogTags(): BelongsToMany
     {
         return $this->belongsToMany(BlogTag::class, 'blog_post_blog_tag');
+    }
+
+    /** @deprecated Use blogTags() — kept for storefront eager-loads and whereHas. */
+    public function tags(): BelongsToMany
+    {
+        return $this->blogTags();
     }
 
     public function comments(): HasMany
