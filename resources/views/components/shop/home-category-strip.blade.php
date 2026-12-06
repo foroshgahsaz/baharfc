@@ -50,20 +50,22 @@
                 $count = $isModel ? (int) ($item->products_count ?? 0) : null;
             @endphp
             <a class="fs-category-carousel-card" href="{{ $href }}" aria-label="{{ $label }}">
-                <span class="fs-category-carousel-art" aria-hidden="true"></span>
-                <img
-                    src="{{ $image }}"
-                    alt=""
-                    width="152"
-                    height="152"
-                    loading="lazy"
-                    decoding="async"
-                    class="fs-category-carousel-image"
-                >
+                <span class="fs-category-carousel-visual" aria-hidden="true">
+                    <span class="fs-category-carousel-art"></span>
+                    <img
+                        src="{{ $image }}"
+                        alt=""
+                        width="152"
+                        height="152"
+                        loading="lazy"
+                        decoding="async"
+                        class="fs-category-carousel-image"
+                    >
+                </span>
                 <span class="fs-category-carousel-name">{{ $label }}</span>
                 @if ($count !== null)
                     <span class="fs-category-carousel-count">
-                        <bdi>{{ \App\Support\JalaliDate::toPersianDigits($count) }}+</bdi>
+                        <bdi>+{{ \App\Support\JalaliDate::toPersianDigits((string) $count) }}</bdi>
                         محصول
                     </span>
                 @endif
