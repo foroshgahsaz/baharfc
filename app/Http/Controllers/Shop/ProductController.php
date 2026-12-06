@@ -2,99 +2,67 @@
 
 namespace App\Http\Controllers\Shop;
 
+use App\Enums\ShopPageType;
 use App\Http\Controllers\Controller;
-use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ShopPage;
+use App\Services\Shop\ResolveShopPageBlocks;
+use App\Support\SchemaGuard;
+use App\Support\Shop\CatalogPageData;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    public function __construct(
+        protected ResolveShopPageBlocks $pageBlocks,
+    ) {}
+
     public function index(Request $request): View
     {
-        $query = Product::query()
-            ->with(['category', 'brand'])
-            ->where('is_active', true);
+        $catalog = CatalogPageData::fromRequest($request);
 
-        if ($slug = $request->string('category')->toString()) {
-            $category = Category::query()
-                ->with('parent')
-                ->where('slug', $slug)
-                ->where('is_active', true)
-                ->firstOrFail();
-            $query->where('category_id', $category->id);
-        } else {
-            $category = null;
-        }
-
-        $brandSlug = $request->string('brand')->toString();
-        $selectedBrand = null;
-        if ($brandSlug !== '') {
-            $selectedBrand = Brand::query()->where('slug', $brandSlug)->where('is_active', true)->first();
-            if ($selectedBrand) {
-                $query->where('brand_id', $selectedBrand->id);
-            }
-        }
-
-        $search = $request->string('q')->trim()->toString();
-        $query->search($search);
-
-        if ($request->filled('min_price')) {
-            $query->where('price', '>=', (int) $request->input('min_price'));
-        }
-
-        if ($request->filled('max_price')) {
-            $query->where('price', '<=', (int) $request->input('max_price'));
-        }
-
-        $sort = $request->string('sort', 'newest')->toString();
-        match ($sort) {
-            'price_asc' => $query->orderBy('price'),
-            'price_desc' => $query->orderByDesc('price'),
-            'name' => $query->orderBy('name'),
-            default => $query->latest(),
-        };
-
-        $products = $query->paginate(12)->withQueryString();
-
-        $sidebarCategories = Category::query()
-            ->where('is_active', true)
-            ->whereNull('parent_id')
-            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
-            ->orderBy('sort_order')
-            ->get();
-
-        $sidebarChildCategories = ($category ?? null)
-            ? Category::query()
-                ->where('is_active', true)
-                ->where('parent_id', $category->id)
-                ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
-                ->orderBy('sort_order')
-                ->get()
-            : collect();
-
-        return view('shop.products.index', [
-            'products' => $products,
-            'category' => $category ?? null,
-            'categories' => $sidebarCategories,
-            'sidebarChildCategories' => $sidebarChildCategories,
-            'brands' => Brand::query()->where('is_active', true)->orderBy('name')->get(),
-            'selectedBrand' => $selectedBrand,
-            'sort' => $sort,
-            'search' => $search,
-            'formAction' => ($category ?? null)
-                ? route('categories.show', $category->slug)
-                : route('products.index'),
+        return view('shop.products.index', array_merge($catalog, [
             'mainClass' => 'container',
-        ]);
+        ]));
     }
 
     public function category(Request $request, string $slug): View
     {
-        $request->merge(['category' => $slug]);
+        $category = Category::query()
+            ->with('parent')
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->firstOrFail();
 
-        return $this->index($request);
+        $catalog = CatalogPageData::fromRequest($request, $category);
+
+        if (SchemaGuard::hasTable('shop_pages')) {
+            $shopPage = ShopPage::query()
+                ->published()
+                ->where('type', ShopPageType::Category)
+                ->where('category_id', $category->id)
+                ->first();
+
+            if ($shopPage && $shopPage->hasBlocks()) {
+                $blocks = $this->pageBlocks->hydrate($shopPage->blocks ?? [], [
+                    'catalog' => $catalog,
+                ]);
+
+                return view('shop.page-builder.show', [
+                    'shopPage' => $shopPage,
+                    'blocks' => $blocks,
+                    'mainClass' => 'container shop-page-builder',
+                    'title' => $shopPage->title ?: $category->name,
+                    'pageMetaDescription' => $shopPage->meta_description,
+                ]);
+            }
+        }
+
+        return view('shop.products.index', array_merge($catalog, [
+            'mainClass' => 'container',
+        ]));
     }
 
     public function show(string $slug): View
