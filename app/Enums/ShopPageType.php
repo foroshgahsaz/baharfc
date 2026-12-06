@@ -7,6 +7,9 @@ enum ShopPageType: string
     case Home = 'home';
     case Static = 'static';
     case Category = 'category';
+    case BlogIndex = 'blog_index';
+    case ProductsIndex = 'products_index';
+    case Contact = 'contact';
 
     public function label(): string
     {
@@ -14,6 +17,17 @@ enum ShopPageType: string
             self::Home => 'صفحه اصلی',
             self::Static => 'صفحه ثابت',
             self::Category => 'صفحه دسته‌بندی',
+            self::BlogIndex => 'صفحه آرشیو بلاگ',
+            self::ProductsIndex => 'صفحه فروشگاه (همه محصولات)',
+            self::Contact => 'صفحه تماس با ما',
+        };
+    }
+
+    public function isSingleton(): bool
+    {
+        return match ($this) {
+            self::Home, self::BlogIndex, self::ProductsIndex, self::Contact => true,
+            default => false,
         };
     }
 

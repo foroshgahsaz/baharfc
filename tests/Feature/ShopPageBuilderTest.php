@@ -6,6 +6,7 @@ use App\Enums\ShopPageStatus;
 use App\Enums\ShopPageType;
 use App\Models\Category;
 use App\Models\ShopPage;
+use App\Support\Shop\ShopPageBlockNormalizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -91,6 +92,21 @@ class ShopPageBuilderTest extends TestCase
         $this->get(route('categories.show', $category->slug))
             ->assertOk()
             ->assertSee('کالکشن مردانه', false);
+    }
+
+    public function test_block_normalizer_accepts_flat_filament_block_shape(): void
+    {
+        $normalized = ShopPageBlockNormalizer::normalize([
+            [
+                'type' => 'rich_text',
+                'heading' => 'تست',
+                'body' => '<p>سلام</p>',
+            ],
+        ]);
+
+        $this->assertCount(1, $normalized);
+        $this->assertSame('rich_text', $normalized[0]['type']);
+        $this->assertSame('تست', $normalized[0]['data']['heading']);
     }
 
     public function test_only_one_home_page_flag(): void

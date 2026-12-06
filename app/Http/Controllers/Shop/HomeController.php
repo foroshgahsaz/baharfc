@@ -7,10 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ShopPage;
 use App\Services\Shop\ResolveShopPageBlocks;
 use App\Support\HomePageCarousels;
-use App\Support\SchemaGuard;
+use App\Support\Shop\ShopPageLocator;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
@@ -22,20 +21,18 @@ class HomeController extends Controller
 
     public function __invoke(): View
     {
-        if (SchemaGuard::hasTable('shop_pages')) {
-            $homePage = ShopPage::query()->publishedHome()->first();
+        $homePage = ShopPageLocator::publishedHome();
 
-            if ($homePage && $homePage->hasBlocks()) {
-                $blocks = $this->pageBlocks->hydrate($homePage->blocks ?? []);
+        if ($homePage !== null) {
+            $blocks = $this->pageBlocks->hydrate($homePage->blocks ?? []);
 
-                return view('shop.page-builder.show', [
-                    'shopPage' => $homePage,
-                    'blocks' => $blocks,
-                    'mainClass' => 'container home-main shop-page-builder',
-                    'title' => $homePage->title,
-                    'pageMetaDescription' => $homePage->meta_description,
-                ]);
-            }
+            return view('shop.page-builder.show', [
+                'shopPage' => $homePage,
+                'blocks' => $blocks,
+                'mainClass' => 'container home-main shop-page-builder',
+                'title' => $homePage->title,
+                'pageMetaDescription' => $homePage->meta_description,
+            ]);
         }
 
         $featuredProducts = Product::query()

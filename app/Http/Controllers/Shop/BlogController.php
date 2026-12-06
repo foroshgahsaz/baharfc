@@ -2,45 +2,54 @@
 
 namespace App\Http\Controllers\Shop;
 
+use App\Enums\ShopPageType;
 use App\Http\Controllers\Controller;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\BlogTag;
 use App\Models\User;
+use App\Services\Shop\ResolveShopPageBlocks;
 use App\Support\BlogSidebar;
+use App\Support\Shop\BlogPageData;
+use App\Support\Shop\ShopPageLocator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BlogController extends Controller
 {
+    public function __construct(
+        protected ResolveShopPageBlocks $pageBlocks,
+    ) {}
+
     public function index(Request $request): View
     {
-        $query = $this->basePostQuery();
+        $blog = BlogPageData::fromRequest($request);
 
-        if ($request->boolean('featured')) {
-            $query->where('is_featured', true);
+        $shopPage = ShopPageLocator::publishedSystem(ShopPageType::BlogIndex);
+        if ($shopPage !== null) {
+            $blocks = $this->pageBlocks->hydrate($shopPage->blocks ?? [], [
+                'blog' => $blog,
+            ]);
+
+            return view('shop.page-builder.show', array_merge(
+                BlogSidebar::data(),
+                [
+                    'shopPage' => $shopPage,
+                    'blocks' => $blocks,
+                    'mainClass' => 'container shop-page-builder',
+                    'title' => $shopPage->title ?: 'بلاگ',
+                    'pageMetaDescription' => $shopPage->meta_description ?: 'مقالات، راهنماها و اخبار فروشگاه',
+                ],
+            ));
         }
-
-        $posts = $query->latest('published_at')->paginate(12)->withQueryString();
-
-        $featuredPosts = BlogPost::query()
-            ->publishedOnSite()
-            ->where('is_featured', true)
-            ->latest('published_at')
-            ->limit(3)
-            ->get();
 
         return view('shop.blog.index', array_merge(
             BlogSidebar::data(),
-            [
-                'posts' => $posts,
-                'featuredPosts' => $featuredPosts,
+            array_merge($blog, [
                 'title' => 'بلاگ',
                 'pageMetaDescription' => 'مقالات، راهنماها و اخبار فروشگاه',
-                'archiveHeading' => 'آخرین مطالب',
-                'archiveIntro' => null,
-            ],
+            ]),
         ));
     }
 

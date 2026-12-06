@@ -6,10 +6,9 @@ use App\Enums\ShopPageType;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ShopPage;
 use App\Services\Shop\ResolveShopPageBlocks;
-use App\Support\SchemaGuard;
 use App\Support\Shop\CatalogPageData;
+use App\Support\Shop\ShopPageLocator;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -22,6 +21,21 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $catalog = CatalogPageData::fromRequest($request);
+
+        $shopPage = ShopPageLocator::publishedSystem(ShopPageType::ProductsIndex);
+        if ($shopPage !== null) {
+            $blocks = $this->pageBlocks->hydrate($shopPage->blocks ?? [], [
+                'catalog' => $catalog,
+            ]);
+
+            return view('shop.page-builder.show', [
+                'shopPage' => $shopPage,
+                'blocks' => $blocks,
+                'mainClass' => 'container shop-page-builder',
+                'title' => $shopPage->title ?: 'فروشگاه',
+                'pageMetaDescription' => $shopPage->meta_description,
+            ]);
+        }
 
         return view('shop.products.index', array_merge($catalog, [
             'mainClass' => 'container',
@@ -38,26 +52,19 @@ class ProductController extends Controller
 
         $catalog = CatalogPageData::fromRequest($request, $category);
 
-        if (SchemaGuard::hasTable('shop_pages')) {
-            $shopPage = ShopPage::query()
-                ->published()
-                ->where('type', ShopPageType::Category)
-                ->where('category_id', $category->id)
-                ->first();
+        $shopPage = ShopPageLocator::publishedForCategory($category->id);
+        if ($shopPage !== null) {
+            $blocks = $this->pageBlocks->hydrate($shopPage->blocks ?? [], [
+                'catalog' => $catalog,
+            ]);
 
-            if ($shopPage && $shopPage->hasBlocks()) {
-                $blocks = $this->pageBlocks->hydrate($shopPage->blocks ?? [], [
-                    'catalog' => $catalog,
-                ]);
-
-                return view('shop.page-builder.show', [
-                    'shopPage' => $shopPage,
-                    'blocks' => $blocks,
-                    'mainClass' => 'container shop-page-builder',
-                    'title' => $shopPage->title ?: $category->name,
-                    'pageMetaDescription' => $shopPage->meta_description,
-                ]);
-            }
+            return view('shop.page-builder.show', [
+                'shopPage' => $shopPage,
+                'blocks' => $blocks,
+                'mainClass' => 'container shop-page-builder',
+                'title' => $shopPage->title ?: $category->name,
+                'pageMetaDescription' => $shopPage->meta_description,
+            ]);
         }
 
         return view('shop.products.index', array_merge($catalog, [

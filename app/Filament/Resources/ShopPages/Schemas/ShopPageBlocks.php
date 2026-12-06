@@ -25,9 +25,9 @@ use Filament\Support\Icons\Heroicon;
 
 class ShopPageBlocks
 {
-    public static function builder(): Builder
+    public static function builder(string $statePath = 'blocks'): Builder
     {
-        return Builder::make('blocks')
+        return Builder::make($statePath)
             ->hiddenLabel()
             ->addActionLabel('افزودن ویجت')
             ->addBetweenActionLabel('افزودن ویجت این‌جا')
@@ -188,6 +188,36 @@ class ShopPageBlocks
                                 ->default(true),
                             ...self::spacingSection(),
                         ]),
+                    Block::make('products_catalog_listing')
+                        ->label('لیست همه محصولات + فیلتر')
+                        ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                        ->schema([
+                            ...self::spacingSection(),
+                        ]),
+                ],
+                'بلاگ و تماس' => [
+                    Block::make('blog_header')
+                        ->label('سرصفحه بلاگ')
+                        ->icon(Heroicon::OutlinedNewspaper)
+                        ->schema([
+                            TextInput::make('heading')->label('عنوان')->default('بلاگ'),
+                            TextInput::make('subheading')->label('توضیح کوتاه'),
+                            ...self::spacingSection(),
+                        ]),
+                    Block::make('blog_listing')
+                        ->label('لیست مطالب بلاگ + سایدبار')
+                        ->icon(Heroicon::OutlinedDocumentText)
+                        ->schema([
+                            Toggle::make('show_featured')->label('نمایش بخش مطالب ویژه')->default(true),
+                            ...self::spacingSection(),
+                        ]),
+                    Block::make('contact_form')
+                        ->label('فرم تماس')
+                        ->icon(Heroicon::OutlinedEnvelope)
+                        ->schema([
+                            TextInput::make('heading')->label('عنوان بالای فرم (اختیاری)'),
+                            ...self::spacingSection(),
+                        ]),
                 ],
             ]);
     }
@@ -309,6 +339,39 @@ class ShopPageBlocks
         return [
             ['type' => 'category_header', 'data' => ['show_count' => true]],
             ['type' => 'catalog_listing', 'data' => ['show_seo_description' => true]],
+        ];
+    }
+
+    /**
+     * @return list<array{type: string, data: array<string, mixed>}>
+     */
+    public static function starterBlogIndexBlocks(): array
+    {
+        return [
+            ['type' => 'blog_header', 'data' => ['heading' => 'بلاگ', 'subheading' => 'مقالات و راهنماهای فروشگاه']],
+            ['type' => 'blog_listing', 'data' => ['show_featured' => true]],
+        ];
+    }
+
+    /**
+     * @return list<array{type: string, data: array<string, mixed>}>
+     */
+    public static function starterProductsIndexBlocks(): array
+    {
+        return [
+            ['type' => 'rich_text', 'data' => ['heading' => 'فروشگاه', 'body' => '']],
+            ['type' => 'products_catalog_listing', 'data' => []],
+        ];
+    }
+
+    /**
+     * @return list<array{type: string, data: array<string, mixed>}>
+     */
+    public static function starterContactBlocks(): array
+    {
+        return [
+            ['type' => 'rich_text', 'data' => ['heading' => 'تماس با ما', 'body' => '']],
+            ['type' => 'contact_form', 'data' => []],
         ];
     }
 }

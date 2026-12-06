@@ -52,14 +52,29 @@ class ShopPage extends Model
                 $page->category_id = null;
             }
 
-            if (! $page->is_home) {
-                return;
+            if ($page->type->isSingleton()) {
+                $page->category_id = null;
+                $page->slug = null;
+
+                if ($page->type === ShopPageType::Home) {
+                    $page->is_home = true;
+                }
             }
 
-            static::query()
-                ->when($page->exists, fn (Builder $query) => $query->whereKeyNot($page->getKey()))
-                ->where('is_home', true)
-                ->update(['is_home' => false]);
+            if ($page->type === ShopPageType::Home) {
+                static::query()
+                    ->when($page->exists, fn (Builder $query) => $query->whereKeyNot($page->getKey()))
+                    ->where('is_home', true)
+                    ->update(['is_home' => false]);
+            }
+
+            if ($page->status === ShopPageStatus::Published && $page->type->isSingleton() && $page->type !== ShopPageType::Home) {
+                static::query()
+                    ->when($page->exists, fn (Builder $query) => $query->whereKeyNot($page->getKey()))
+                    ->where('type', $page->type)
+                    ->where('status', ShopPageStatus::Published)
+                    ->update(['status' => ShopPageStatus::Draft]);
+            }
         });
     }
 
@@ -103,6 +118,6 @@ class ShopPage extends Model
 
     public function hasBlocks(): bool
     {
-        return is_array($this->blocks) && $this->blocks !== [];
+        return \App\Support\Shop\ShopPageBlockNormalizer::hasRenderableBlocks($this->blocks);
     }
 }
