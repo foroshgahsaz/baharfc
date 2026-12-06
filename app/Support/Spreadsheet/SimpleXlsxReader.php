@@ -2,11 +2,15 @@
 
 namespace App\Support\Spreadsheet;
 
+use DOMDocument;
+use DOMXPath;
 use RuntimeException;
 use ZipArchive;
 
 final class SimpleXlsxReader
 {
+    private const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+
     /**
      * @return array{headers: list<string>, rows: list<array<string, string|null>>}
      */
@@ -74,19 +78,13 @@ final class SimpleXlsxReader
             return [];
         }
 
-        $document = simplexml_load_string($xml);
-        if ($document === false) {
-            return [];
-        }
-
-        $document->registerXPathNamespace('m', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
+        $xpath = $this->xpath($xml);
         $strings = [];
 
-        foreach ($document->xpath('//m:si') ?: [] as $si) {
-            $si->registerXPathNamespace('m', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
+        foreach ($xpath->query('//m:si') ?: [] as $si) {
             $parts = [];
-            foreach ($si->xpath('.//m:t') ?: [] as $textNode) {
-                $parts[] = (string) $textNode;
+            foreach ($xpath->query('.//m:t', $si) ?: [] as $textNode) {
+                $parts[] = $textNode->textContent ?? '';
             }
             $strings[] = implode('', $parts);
         }
@@ -99,24 +97,24 @@ final class SimpleXlsxReader
      */
     private function parseSheet(string $xml, array $sharedStrings): array
     {
-        $document = simplexml_load_string($xml);
-        if ($document === false) {
-            return [];
-        }
-
-        $document->registerXPathNamespace('m', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
+        $xpath = $this->xpath($xml);
         $rows = [];
 
-        foreach ($document->xpath('//m:sheetData/m:row') ?: [] as $rowNode) {
-            $rowNode->registerXPathNamespace('m', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
+        foreach ($xpath->query('//m:sheetData/m:row') ?: [] as $rowNode) {
             $cellsByIndex = [];
 
-            foreach ($rowNode->xpath('m:c') ?: [] as $cell) {
-                $ref = (string) ($cell['r'] ?? '');
+            foreach ($xpath->query('m:c', $rowNode) ?: [] as $cell) {
+                if (! $cell instanceof \DOMElement) {
+                    continue;
+                }
+
+                $ref = $cell->getAttribute('r');
                 $columnIndex = $this->columnIndex($ref);
-                $type = (string) ($cell['t'] ?? '');
-                $valueNode = $cell->xpath('m:v');
-                $raw = isset($valueNode[0]) ? (string) $valueNode[0] : '';
+                $type = $cell->getAttribute('t');
+                $valueNodes = $xpath->query('m:v', $cell);
+                $raw = ($valueNodes !== false && $valueNodes->length > 0)
+                    ? (string) ($valueNodes->item(0)?->textContent ?? '')
+                    : '';
 
                 if ($type === 's' && $raw !== '' && ctype_digit($raw)) {
                     $raw = $sharedStrings[(int) $raw] ?? '';
@@ -139,6 +137,16 @@ final class SimpleXlsxReader
         }
 
         return $rows;
+    }
+
+    private function xpath(string $xml): DOMXPath
+    {
+        $dom = new DOMDocument;
+        $dom->loadXML($xml);
+        $xpath = new DOMXPath($dom);
+        $xpath->registerNamespace('m', self::NS);
+
+        return $xpath;
     }
 
     private function columnIndex(string $cellReference): int
