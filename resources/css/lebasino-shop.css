@@ -4928,9 +4928,15 @@ body.mobile-search-open .mobile-search-panel {
 }
 
 .lebasino-page .shop-pb-section__inner {
-    width: 100%;
+    width: min(1388px, calc(100% - 48px));
     margin-inline: auto;
     padding-inline: clamp(16px, 3vw, 32px);
+    box-sizing: border-box;
+}
+
+.lebasino-page main.container .shop-pb-section__inner {
+    width: 100%;
+    padding-inline: 0;
 }
 
 .lebasino-page .shop-pb-section:has(.hero) {

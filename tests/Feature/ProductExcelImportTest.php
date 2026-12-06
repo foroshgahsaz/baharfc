@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\Catalog\ProductExcelImportService;
+use App\Support\Spreadsheet\SimpleXlsxReader;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,11 +15,22 @@ class ProductExcelImportTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_simple_xlsx_reader_parses_sample_file(): void
+    {
+        $path = resource_path('import-templates/product-import-sample.xlsx');
+        $sheet = app(SimpleXlsxReader::class)->read($path);
+
+        $this->assertContains('code', $sheet['headers']);
+        $this->assertNotEmpty($sheet['rows']);
+        $this->assertSame('5114', (string) ($sheet['rows'][0]['code'] ?? ''));
+    }
+
     public function test_excel_import_updates_only_present_columns_and_keeps_description(): void
     {
         $product = Product::query()->create([
             'name' => 'پرادا چهارخونه کلاه دار',
             'slug' => 'prada-coat',
+            'type' => ProductType::Simple,
             'price' => 50_000_000,
             'description' => '<p>توضیح ثابت سایت</p>',
             'is_active' => true,
