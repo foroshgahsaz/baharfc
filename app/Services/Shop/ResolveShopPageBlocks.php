@@ -9,6 +9,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
 use App\Support\BlogHtmlSanitizer;
+use App\Support\Shop\ShopPageBlockNormalizer;
 use App\Support\ShopPageBlockSpacing;
 use App\Support\ShopPageWidgetSection;
 use Illuminate\Support\Collection;
@@ -27,6 +28,7 @@ class ResolveShopPageBlocks
      */
     public function hydrate(array $blocks, array $context = []): array
     {
+        $blocks = ShopPageBlockNormalizer::normalize($blocks);
         $resolved = [];
 
         foreach ($blocks as $block) {
@@ -47,7 +49,11 @@ class ResolveShopPageBlocks
                 'newsletter' => $this->newsletter($data),
                 'image_banner' => $this->imageBanner($data),
                 'catalog_listing' => $this->catalogListing($data, $context),
+                'products_catalog_listing' => $this->productsCatalogListing($data, $context),
                 'category_header' => $this->categoryHeader($data, $context),
+                'blog_header' => $this->blogHeader($data, $context),
+                'blog_listing' => $this->blogListing($data, $context),
+                'contact_form' => $this->contactForm($data, $context),
                 default => null,
             };
 
@@ -370,6 +376,75 @@ class ResolveShopPageBlocks
         return [
             'catalog' => $catalog,
             'show_count' => (bool) ($data['show_count'] ?? true),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $context
+     * @return array<string, mixed>|null
+     */
+    protected function productsCatalogListing(array $data, array $context): ?array
+    {
+        if (! isset($context['catalog']) || ! is_array($context['catalog'])) {
+            return null;
+        }
+
+        return [
+            'catalog' => $context['catalog'],
+            'show_seo_description' => false,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $context
+     * @return array<string, mixed>|null
+     */
+    protected function blogHeader(array $data, array $context): ?array
+    {
+        if (! isset($context['blog']) || ! is_array($context['blog'])) {
+            return null;
+        }
+
+        return [
+            'blog' => $context['blog'],
+            'heading' => (string) ($data['heading'] ?? 'بلاگ'),
+            'subheading' => (string) ($data['subheading'] ?? ''),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $context
+     * @return array<string, mixed>|null
+     */
+    protected function blogListing(array $data, array $context): ?array
+    {
+        if (! isset($context['blog']) || ! is_array($context['blog'])) {
+            return null;
+        }
+
+        return [
+            'blog' => $context['blog'],
+            'show_featured' => (bool) ($data['show_featured'] ?? true),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $context
+     * @return array<string, mixed>|null
+     */
+    protected function contactForm(array $data, array $context): ?array
+    {
+        if (! isset($context['contact']) || ! is_array($context['contact'])) {
+            return null;
+        }
+
+        return [
+            'contact' => $context['contact'],
+            'heading' => (string) ($data['heading'] ?? ''),
         ];
     }
 }

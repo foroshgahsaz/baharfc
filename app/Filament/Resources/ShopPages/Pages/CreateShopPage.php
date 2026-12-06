@@ -24,6 +24,18 @@ class CreateShopPage extends CreateRecord
             $data['blocks'] = ShopPageBlocks::starterCategoryBlocks();
         }
 
+        if (($data['type'] ?? null) === ShopPageType::BlogIndex->value && empty($data['blocks'])) {
+            $data['blocks'] = ShopPageBlocks::starterBlogIndexBlocks();
+        }
+
+        if (($data['type'] ?? null) === ShopPageType::ProductsIndex->value && empty($data['blocks'])) {
+            $data['blocks'] = ShopPageBlocks::starterProductsIndexBlocks();
+        }
+
+        if (($data['type'] ?? null) === ShopPageType::Contact->value && empty($data['blocks'])) {
+            $data['blocks'] = ShopPageBlocks::starterContactBlocks();
+        }
+
         return $data;
     }
 }

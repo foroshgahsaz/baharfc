@@ -2,12 +2,17 @@
 
 namespace App\Filament\Resources\Categories\Schemas;
 
+use App\Enums\ShopPageStatus;
 use App\Filament\Forms\Components\MediaPicker;
+use App\Filament\Resources\ShopPages\Schemas\ShopPageBlocks;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 
 class CategoryForm
 {
@@ -38,6 +43,24 @@ class CategoryForm
                     ->maxLength(120)
                     ->columnSpanFull(),
                 Toggle::make('is_active')->label('فعال')->default(true),
+                Section::make('چینش صفحه این دسته')
+                    ->description('از همین‌جا ویجت‌ها را بچینید. برای نمایش در سایت، وضعیت را «منتشر شده» بگذارید و ویجت «لیست محصولات + فیلتر» را اضافه کنید.')
+                    ->icon(Heroicon::OutlinedPaintBrush)
+                    ->columnSpanFull()
+                    ->schema([
+                        Toggle::make('storefront_page_enabled')
+                            ->label('صفحه اختصاصی با پیج‌بیلدر برای این دسته')
+                            ->live()
+                            ->default(false),
+                        Select::make('storefront_page_status')
+                            ->label('وضعیت صفحه دسته')
+                            ->options(ShopPageStatus::options())
+                            ->default(ShopPageStatus::Draft->value)
+                            ->native(false)
+                            ->visible(fn (Get $get): bool => (bool) $get('storefront_page_enabled')),
+                        ShopPageBlocks::builder('storefront_page_blocks')
+                            ->visible(fn (Get $get): bool => (bool) $get('storefront_page_enabled')),
+                    ]),
             ]);
     }
 }

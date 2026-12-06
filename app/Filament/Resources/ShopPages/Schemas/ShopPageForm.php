@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ShopPages\Schemas;
 use App\Enums\ShopPageStatus;
 use App\Enums\ShopPageType;
 use App\Filament\Forms\Components\JalaliDateTimePicker;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -13,6 +14,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class ShopPageForm
@@ -52,7 +54,17 @@ class ShopPageForm
                             ->options(ShopPageStatus::options())
                             ->default(ShopPageStatus::Draft->value)
                             ->required()
-                            ->native(false),
+                            ->native(false)
+                            ->helperText('فقط وضعیت «منتشر شده» روی سایت دیده می‌شود.'),
+                        Placeholder::make('publish_hint')
+                            ->hiddenLabel()
+                            ->content(new HtmlString(
+                                '<p class="text-sm text-warning-600 dark:text-warning-400">'.
+                                'اگر صفحه روی سایت نیست: وضعیت را <strong>منتشر شده</strong> کنید، حداقل یک ویجت اضافه کنید، و «زمان انتشار» را خالی بگذارید یا تاریخ گذشته بزنید.'.
+                                '</p>'
+                            ))
+                            ->visible(fn (Get $get): bool => $get('status') !== ShopPageStatus::Published->value)
+                            ->columnSpanFull(),
                         Toggle::make('is_home')
                             ->label('این صفحه، صفحه اصلی فروشگاه است')
                             ->visible(fn (Get $get): bool => $get('type') === ShopPageType::Home->value)
