@@ -43,6 +43,7 @@
                 type="button"
                 wire:click="add"
                 wire:loading.attr="disabled"
+                @disabled(! $canAddToCart)
                 class="fs-product-add-btn"
                 data-add-to-cart-trigger
             >
@@ -50,7 +51,9 @@
                     <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
                     <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
                 </svg>
-                <span wire:loading.remove wire:target="add">افزودن به سبد خرید</span>
+                <span wire:loading.remove wire:target="add">
+                    {{ $canAddToCart ? 'افزودن به سبد خرید' : 'این واریانت ناموجود است' }}
+                </span>
                 <span wire:loading wire:target="add">در حال افزودن…</span>
             </button>
         </div>
@@ -92,13 +95,16 @@
     @script
     <script>
         $wire.on('product-variant-selected', ({ variantId }) => {
-            if (variantId != null) {
-                $wire.set('productVariantId', variantId);
-            }
+            $wire.set('productVariantId', variantId != null && variantId !== '' ? Number(variantId) : null);
         });
 
         $wire.el.querySelector('[data-add-to-cart-trigger]')?.addEventListener('click', () => {
             const page = document.querySelector('.fs-product-page');
+            if (page?.hasAttribute('data-variant-unavailable')) {
+                $wire.set('productVariantId', null);
+
+                return;
+            }
             const id = page?.dataset?.selectedVariantId;
             if (id) {
                 $wire.set('productVariantId', Number(id));
