@@ -5,6 +5,7 @@ namespace App\Livewire\Shop;
 use App\Actions\Account\SaveUserAddress;
 use App\Http\Requests\Account\StoreAddressRequest;
 use App\Support\IranLocations;
+use App\Support\NominatimReverseGeocoder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
@@ -57,6 +58,30 @@ class CheckoutAddressModal extends Component
         $cities = IranLocations::citiesForProvince($this->province);
         if ($this->city !== '' && ! in_array($this->city, $cities, true)) {
             $this->city = '';
+        }
+    }
+
+    public function resolveMapLocation(float $latitude, float $longitude, NominatimReverseGeocoder $geocoder): void
+    {
+        $this->latitude = $latitude;
+        $this->longitude = $longitude;
+
+        $result = $geocoder->reverse($latitude, $longitude);
+
+        if (filled($result['province'] ?? null)) {
+            $this->province = (string) $result['province'];
+        }
+
+        if (filled($result['city'] ?? null)) {
+            $this->city = (string) $result['city'];
+        }
+
+        if (filled($result['address_line'] ?? null)) {
+            $this->addressLine = (string) $result['address_line'];
+        }
+
+        if (filled($result['postal_code'] ?? null)) {
+            $this->postalCode = (string) $result['postal_code'];
         }
     }
 

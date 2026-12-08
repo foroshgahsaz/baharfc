@@ -52,7 +52,9 @@ async function bindCheckoutMap(root) {
         marker = L.marker([lat, lng]).addTo(map);
     }
 
-    map.on('click', (event) => {
+    const noteEl = root.querySelector('.address-map-note');
+
+    map.on('click', async (event) => {
         const { lat: clickLat, lng: clickLng } = event.latlng;
         wire.set('latitude', clickLat);
         wire.set('longitude', clickLng);
@@ -60,6 +62,21 @@ async function bindCheckoutMap(root) {
             marker.setLatLng([clickLat, clickLng]);
         } else {
             marker = L.marker([clickLat, clickLng]).addTo(map);
+        }
+
+        if (noteEl) {
+            noteEl.textContent = 'در حال دریافت آدرس از نقشه…';
+        }
+
+        try {
+            await wire.call('resolveMapLocation', clickLat, clickLng);
+            if (noteEl) {
+                noteEl.textContent = 'آدرس بر اساس موقعیت نقشه پر شد. در صورت نیاز ویرایش کنید.';
+            }
+        } catch {
+            if (noteEl) {
+                noteEl.textContent = 'موقعیت ثبت شد؛ استان و شهر را دستی تکمیل کنید.';
+            }
         }
     });
 
