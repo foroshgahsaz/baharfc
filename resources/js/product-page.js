@@ -109,14 +109,45 @@ const readOptionFromVariant = (variant, key) => {
     return null;
 };
 
-const dispatchVariant = (variantId, root) => {
+const rememberDefaultGalleryImage = (root) => {
+    const mainImg = $('[data-product-main-img]', root);
+    if (! mainImg?.src || root.dataset.defaultGalleryMain) {
+        return;
+    }
+
+    root.dataset.defaultGalleryMain = mainImg.src;
+};
+
+const applyVariantGalleryImage = (variants, variantId, root) => {
+    rememberDefaultGalleryImage(root);
+    const mainImg = $('[data-product-main-img]', root);
+    if (! mainImg) {
+        return;
+    }
+
+    if (variantId == null) {
+        if (root.dataset.defaultGalleryMain) {
+            mainImg.src = root.dataset.defaultGalleryMain;
+        }
+
+        return;
+    }
+
+    const variant = variants.find((item) => Number(item.id) === Number(variantId));
+    const url = variant?.image_url;
+    mainImg.src = url || root.dataset.defaultGalleryMain || mainImg.src;
+};
+
+const dispatchVariant = (variantId, root, variants = []) => {
     if (root) {
         if (variantId != null) {
             root.dataset.selectedVariantId = String(variantId);
             root.removeAttribute('data-variant-unavailable');
+            applyVariantGalleryImage(variants, variantId, root);
         } else {
             delete root.dataset.selectedVariantId;
             root.setAttribute('data-variant-unavailable', '1');
+            applyVariantGalleryImage(variants, null, root);
         }
     }
 
@@ -308,7 +339,7 @@ const initVariantOptions = (root) => {
     };
 
     const apply = () => {
-        dispatchVariant(matchVariantId(variants, selected, variantMatchesSelection), root);
+        dispatchVariant(matchVariantId(variants, selected, variantMatchesSelection), root, variants);
     };
 
     const register = (element) => {
