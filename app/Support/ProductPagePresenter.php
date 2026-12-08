@@ -119,12 +119,34 @@ final class ProductPagePresenter
         return $this->product->activeVariants
             ->map(fn ($variant) => [
                 'id' => $variant->id,
-                'options' => is_array($variant->options) ? $variant->options : [],
+                'options' => $this->normalizedVariantOptions($variant->options, (string) $variant->name),
                 'price' => (int) $variant->price,
                 'compare_at_price' => $variant->compare_at_price !== null ? (int) $variant->compare_at_price : null,
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function normalizedVariantOptions(mixed $options, string $variantName): array
+    {
+        $normalized = is_array($options) ? $options : [];
+
+        if ($normalized !== []) {
+            return $normalized;
+        }
+
+        $parts = preg_split('/\s*\/\s*/u', trim($variantName)) ?: [];
+        if (count($parts) >= 2) {
+            $normalized['color'] = trim($parts[0]);
+            $normalized['رنگ'] = trim($parts[0]);
+            $normalized['size'] = trim($parts[1]);
+            $normalized['سایز'] = trim($parts[1]);
+        }
+
+        return $normalized;
     }
 
     public function hasConfigurableVariants(): bool
