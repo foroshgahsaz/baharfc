@@ -120,6 +120,7 @@ final class ProductPagePresenter
             ->map(fn ($variant) => [
                 'id' => $variant->id,
                 'options' => $this->normalizedVariantOptions($variant->options, (string) $variant->name),
+                'image_url' => $variant->imageUrl(),
                 'price' => (int) $variant->price,
                 'compare_at_price' => $variant->compare_at_price !== null ? (int) $variant->compare_at_price : null,
             ])
