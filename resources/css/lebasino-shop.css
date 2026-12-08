@@ -3304,7 +3304,6 @@ html:has(body.lebasino-page) {
 
 .lebasino-page .fs-product-swatch[data-unavailable]:not([data-active]) {
     opacity: 0.35;
-    cursor: not-allowed;
 }
 
 .lebasino-page .fs-product-variant-unavailable {
