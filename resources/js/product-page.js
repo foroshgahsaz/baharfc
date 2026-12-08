@@ -86,8 +86,14 @@ const variantMatchesPartial = (variant, partialSelected) => {
     return entries.every(([entryKey, entryValue]) => optionMatches(variant.options, entryKey, entryValue));
 };
 
-const isValueAvailable = (variants, selected, key, value) => {
-    const trial = { ...selected, [key]: value };
+const isSecondaryValueAvailable = (variants, selected, key, value, primaryKeys) => {
+    const trial = { [key]: value };
+
+    primaryKeys.forEach((primaryKey) => {
+        if (selected[primaryKey] != null && selected[primaryKey] !== '') {
+            trial[primaryKey] = selected[primaryKey];
+        }
+    });
 
     return variants.some((variant) => variantMatchesPartial(variant, trial));
 };
@@ -223,6 +229,14 @@ const initVariantOptions = (root) => {
 
     const variantMatchesSelection = createVariantMatcher(optionKeysOnPage);
 
+    const primaryOptionKeys = [
+        ...new Set(
+            $$('[data-swatch][data-option-key]', root)
+                .map((element) => element.getAttribute('data-option-key'))
+                .filter(Boolean),
+        ),
+    ];
+
     const syncActiveUi = () => {
         $$('[data-swatch][data-option-key]', root).forEach((element) => {
             const key = element.getAttribute('data-option-key');
@@ -248,16 +262,8 @@ const initVariantOptions = (root) => {
 
     const updateAvailability = () => {
         $$('[data-swatch][data-option-key]', root).forEach((element) => {
-            const key = element.getAttribute('data-option-key');
-            const value = element.getAttribute('data-option-value');
-            if (! key || value == null) {
-                return;
-            }
-
-            const available = isValueAvailable(variants, selected, key, value);
-            const isActive = element.hasAttribute('data-active');
-            element.toggleAttribute('data-unavailable', ! available && ! isActive);
-            element.setAttribute('aria-disabled', available || isActive ? 'false' : 'true');
+            element.removeAttribute('data-unavailable');
+            element.setAttribute('aria-disabled', 'false');
         });
 
         $$('.fs-product-option[data-option-key]', root).forEach((element) => {
@@ -267,7 +273,7 @@ const initVariantOptions = (root) => {
                 return;
             }
 
-            const available = isValueAvailable(variants, selected, key, value);
+            const available = isSecondaryValueAvailable(variants, selected, key, value, primaryOptionKeys);
             const isActive = element.hasAttribute('data-active');
             element.toggleAttribute('data-unavailable', ! available && ! isActive);
             element.disabled = ! available && ! isActive;
@@ -280,10 +286,15 @@ const initVariantOptions = (root) => {
 
         otherKeys.forEach((key) => {
             const current = selected[key];
-            if (current && ! isValueAvailable(variants, selected, key, current)) {
-                const fallback = $$(`.fs-product-option[data-option-key="${key}"]`, root).find(
-                    (element) => ! element.hasAttribute('data-unavailable'),
-                );
+            if (current && ! isSecondaryValueAvailable(variants, selected, key, current, primaryOptionKeys)) {
+                const fallback = $$(`.fs-product-option[data-option-key="${key}"]`, root).find((element) => {
+                    const optionValue = element.getAttribute('data-option-value');
+
+                    return (
+                        optionValue != null
+                        && isSecondaryValueAvailable(variants, selected, key, optionValue, primaryOptionKeys)
+                    );
+                });
                 if (fallback) {
                     selected[key] = fallback.getAttribute('data-option-value');
                 } else {
@@ -302,7 +313,8 @@ const initVariantOptions = (root) => {
 
     const register = (element) => {
         element.addEventListener('click', () => {
-            if (element.hasAttribute('data-unavailable') || element.disabled) {
+            const isColorSwatch = element.hasAttribute('data-swatch');
+            if (! isColorSwatch && (element.hasAttribute('data-unavailable') || element.disabled)) {
                 return;
             }
 
