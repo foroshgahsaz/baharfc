@@ -31,10 +31,11 @@ class AddToCart extends Component
     {
         $product = Product::query()->where('is_active', true)->findOrFail($this->productId);
 
-        if ($product->isVariable() && $this->productVariantId === null) {
-            $product->loadMissing('activeVariants');
-            if ($product->activeVariants->isNotEmpty()) {
-                $this->productVariantId = $product->activeVariants->first()->id;
+        if ($product->isVariable()) {
+            if ($this->productVariantId === null || ! $product->activeVariants->contains('id', $this->productVariantId)) {
+                $this->addError('variant', 'این واریانت ناموجود است.');
+
+                return;
             }
         }
 
@@ -65,17 +66,36 @@ class AddToCart extends Component
     }
 
     #[On('product-variant-selected')]
-    public function applyVariant(?int $variantId = null): void
+    public function applyVariant(mixed $variantId = null): void
     {
-        if ($variantId !== null) {
-            $this->productVariantId = $variantId;
-        }
+        $this->productVariantId = $variantId !== null && $variantId !== '' ? (int) $variantId : null;
     }
 
     public function render()
     {
         $product = Product::query()->with('activeVariants')->findOrFail($this->productId);
+        $canAddToCart = $this->canAddToCart($product);
 
-        return view('livewire.shop.add-to-cart', ['product' => $product]);
+        return view('livewire.shop.add-to-cart', [
+            'product' => $product,
+            'canAddToCart' => $canAddToCart,
+        ]);
+    }
+
+    private function canAddToCart(Product $product): bool
+    {
+        if (! $product->is_active) {
+            return false;
+        }
+
+        if (! $product->isVariable()) {
+            return true;
+        }
+
+        if ($this->productVariantId === null) {
+            return false;
+        }
+
+        return $product->activeVariants->contains('id', $this->productVariantId);
     }
 }

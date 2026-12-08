@@ -3294,6 +3294,33 @@ html:has(body.lebasino-page) {
     font-weight: 600;
 }
 
+.lebasino-page .fs-product-option[data-unavailable],
+.lebasino-page .fs-product-option:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    border-color: #e8eaef;
+    color: #9ca3af;
+}
+
+.lebasino-page .fs-product-swatch[data-unavailable] {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.lebasino-page .fs-product-variant-unavailable {
+    margin: 8px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #dc2626;
+}
+
+.lebasino-page .fs-product-add-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    filter: grayscale(0.15);
+}
+
 .lebasino-page .fs-product-keyspecs {
     margin: 0;
     display: grid;

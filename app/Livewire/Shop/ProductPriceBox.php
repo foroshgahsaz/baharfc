@@ -23,25 +23,28 @@ class ProductPriceBox extends Component
     }
 
     #[On('product-variant-selected')]
-    public function applyVariant(?int $variantId = null): void
+    public function applyVariant(mixed $variantId = null): void
     {
-        if ($variantId !== null) {
-            $this->productVariantId = $variantId;
-        }
+        $this->productVariantId = $variantId !== null && $variantId !== '' ? (int) $variantId : null;
     }
 
     public function render()
     {
         $product = Product::query()->with('activeVariants')->findOrFail($this->productId);
         $variant = $this->resolvedVariant($product);
+        $selectionMissing = $product->isVariable()
+            && $product->activeVariants->isNotEmpty()
+            && ($this->productVariantId === null || $variant === null);
 
         $price = (int) ($variant?->price ?? $product->price);
         $compareAt = $variant?->compare_at_price ?? $product->compare_at_price;
-        $hasDiscount = $compareAt !== null && $compareAt > $price;
+        $hasDiscount = $variant !== null && $compareAt !== null && $compareAt > $price;
         $discountPercent = $hasDiscount ? (int) round((1 - ($price / $compareAt)) * 100) : null;
 
         return view('livewire.shop.product-price-box', [
             'product' => $product,
+            'variant' => $variant,
+            'selectionMissing' => $selectionMissing,
             'price' => $price,
             'compareAt' => $compareAt,
             'hasDiscount' => $hasDiscount,

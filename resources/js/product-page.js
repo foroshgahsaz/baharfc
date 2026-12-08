@@ -48,37 +48,74 @@ const optionMatches = (options, key, value) => {
     return keys.some((candidate) => String(options?.[candidate] ?? '') === target);
 };
 
-const matchVariantId = (variants, selected) => {
-    if (variants.length === 0) {
-        return null;
+const selectionEntries = (selected) =>
+    Object.entries(selected).filter(([, value]) => value !== undefined && value !== null && value !== '');
+
+const createVariantMatcher = (requiredKeys) => (variant, selected) => {
+    if (requiredKeys.length === 0) {
+        return false;
     }
 
-    const entries = Object.entries(selected).filter(([, value]) => value !== undefined && value !== null && value !== '');
-
-    if (entries.length === 0) {
-        return variants[0].id ?? null;
+    if (! requiredKeys.every((key) => selected[key] != null && selected[key] !== '')) {
+        return false;
     }
 
-    const match = variants.find((variant) =>
-        entries.every(([key, value]) => optionMatches(variant.options, key, value)),
-    );
+    return requiredKeys.every((key) => optionMatches(variant.options, key, selected[key]));
+};
 
-    return match?.id ?? variants[0].id ?? null;
+const findVariant = (variants, selected, variantMatchesSelection) =>
+    variants.find((variant) => variantMatchesSelection(variant, selected)) ?? null;
+
+const matchVariantId = (variants, selected, variantMatchesSelection) => {
+    const match = findVariant(variants, selected, variantMatchesSelection);
+
+    return match?.id ?? null;
+};
+
+const isValueAvailable = (variants, selected, key, value, variantMatchesSelection) => {
+    const trial = { ...selected, [key]: value };
+
+    return variants.some((variant) => variantMatchesSelection(variant, trial));
+};
+
+const readOptionFromVariant = (variant, key) => {
+    const aliases = optionAliases[key] || [key];
+    for (const alias of aliases) {
+        if (variant.options?.[alias] != null && variant.options[alias] !== '') {
+            return String(variant.options[alias]);
+        }
+    }
+
+    return null;
 };
 
 const dispatchVariant = (variantId, root) => {
-    if (root && variantId != null) {
-        root.dataset.selectedVariantId = String(variantId);
+    if (root) {
+        if (variantId != null) {
+            root.dataset.selectedVariantId = String(variantId);
+            root.removeAttribute('data-variant-unavailable');
+        } else {
+            delete root.dataset.selectedVariantId;
+            root.setAttribute('data-variant-unavailable', '1');
+        }
     }
 
     if (typeof Livewire === 'undefined') {
         return;
     }
 
-    Livewire.dispatch('product-variant-selected', { variantId });
+    Livewire.dispatch('product-variant-selected', { variantId: variantId ?? null });
 };
 
 const syncSelectedVariantFromPage = (root) => {
+    if (root?.hasAttribute('data-variant-unavailable')) {
+        if (typeof Livewire !== 'undefined') {
+            Livewire.dispatch('product-variant-selected', { variantId: null });
+        }
+
+        return;
+    }
+
     const id = root?.dataset.selectedVariantId;
     if (! id || typeof Livewire === 'undefined') {
         return;
@@ -161,12 +198,98 @@ const initVariantOptions = (root) => {
     const variants = parseVariants(root);
     const selected = {};
 
+    const optionKeysOnPage = [
+        ...new Set(
+            [
+                ...$$('[data-swatch][data-option-key]', root).map((el) => el.getAttribute('data-option-key')),
+                ...$$('.fs-product-option[data-option-key]', root).map((el) => el.getAttribute('data-option-key')),
+            ].filter(Boolean),
+        ),
+    ];
+
+    const variantMatchesSelection = createVariantMatcher(optionKeysOnPage);
+
+    const syncActiveUi = () => {
+        $$('[data-swatch][data-option-key]', root).forEach((element) => {
+            const key = element.getAttribute('data-option-key');
+            const value = element.getAttribute('data-option-value');
+            const active = key && value != null && selected[key] === value;
+            element.toggleAttribute('data-active', active);
+            if (active) {
+                const label = $('[data-color-label]', root);
+                if (label) {
+                    label.textContent = element.getAttribute('data-name') || value;
+                }
+            }
+        });
+
+        $$('[data-options]', root).forEach((container) => {
+            $$('.fs-product-option', container).forEach((element) => {
+                const key = element.getAttribute('data-option-key');
+                const value = element.getAttribute('data-option-value');
+                element.toggleAttribute('data-active', Boolean(key && value != null && selected[key] === value));
+            });
+        });
+    };
+
+    const updateAvailability = () => {
+        $$('[data-swatch][data-option-key]', root).forEach((element) => {
+            const key = element.getAttribute('data-option-key');
+            const value = element.getAttribute('data-option-value');
+            if (! key || value == null) {
+                return;
+            }
+
+            const available = isValueAvailable(variants, selected, key, value, variantMatchesSelection);
+            element.toggleAttribute('data-unavailable', ! available);
+            element.setAttribute('aria-disabled', available ? 'false' : 'true');
+        });
+
+        $$('.fs-product-option[data-option-key]', root).forEach((element) => {
+            const key = element.getAttribute('data-option-key');
+            const value = element.getAttribute('data-option-value');
+            if (! key || value == null) {
+                return;
+            }
+
+            const available = isValueAvailable(variants, selected, key, value, variantMatchesSelection);
+            element.toggleAttribute('data-unavailable', ! available);
+            element.disabled = ! available;
+        });
+    };
+
+    const reconcileAfterChange = (changedKey) => {
+        updateAvailability();
+        const otherKeys = optionKeysOnPage.filter((key) => key && key !== changedKey);
+
+        otherKeys.forEach((key) => {
+            const current = selected[key];
+            if (current && ! isValueAvailable(variants, selected, key, current, variantMatchesSelection)) {
+                const fallback = $$(`.fs-product-option[data-option-key="${key}"]`, root).find(
+                    (element) => ! element.hasAttribute('data-unavailable'),
+                );
+                if (fallback) {
+                    selected[key] = fallback.getAttribute('data-option-value');
+                } else {
+                    delete selected[key];
+                }
+            }
+        });
+
+        syncActiveUi();
+        updateAvailability();
+    };
+
     const apply = () => {
-        dispatchVariant(matchVariantId(variants, selected), root);
+        dispatchVariant(matchVariantId(variants, selected, variantMatchesSelection), root);
     };
 
     const register = (element) => {
         element.addEventListener('click', () => {
+            if (element.hasAttribute('data-unavailable') || element.disabled) {
+                return;
+            }
+
             const key = element.getAttribute('data-option-key');
             const value = element.getAttribute('data-option-value');
             if (! key || value == null) {
@@ -174,20 +297,9 @@ const initVariantOptions = (root) => {
             }
 
             selected[key] = value;
-
-            if (element.hasAttribute('data-swatch')) {
-                $$('[data-swatch]', root).forEach((item) => item.toggleAttribute('data-active', item === element));
-                const label = $('[data-color-label]', root);
-                if (label) {
-                    label.textContent = element.getAttribute('data-name') || '';
-                }
-            } else {
-                const container = element.closest('[data-options]');
-                if (container) {
-                    $$('.fs-product-option', container).forEach((item) => item.toggleAttribute('data-active', item === element));
-                }
-            }
-
+            syncActiveUi();
+            updateAvailability();
+            reconcileAfterChange(key);
             apply();
         });
     };
@@ -195,13 +307,18 @@ const initVariantOptions = (root) => {
     $$('[data-swatch][data-option-key]', root).forEach(register);
     $$('.fs-product-option[data-option-key]', root).forEach(register);
 
-    $$('[data-swatch][data-active]', root).forEach((element) => {
-        selected[element.getAttribute('data-option-key')] = element.getAttribute('data-option-value');
-    });
-    $$('.fs-product-option[data-active]', root).forEach((element) => {
-        selected[element.getAttribute('data-option-key')] = element.getAttribute('data-option-value');
-    });
+    const bootstrap = variants[0];
+    if (bootstrap) {
+        ['color', 'storage', 'size', 'volume'].forEach((key) => {
+            const value = readOptionFromVariant(bootstrap, key);
+            if (value !== null && optionKeysOnPage.includes(key)) {
+                selected[key] = value;
+            }
+        });
+    }
 
+    syncActiveUi();
+    updateAvailability();
     apply();
 };
 
