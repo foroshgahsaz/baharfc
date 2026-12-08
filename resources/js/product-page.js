@@ -41,11 +41,15 @@ const parseVariants = (root) => {
     }
 };
 
+const normalizeOptionValue = (value) => String(value ?? '').trim();
+
 const optionMatches = (options, key, value) => {
     const keys = optionAliases[key] || [key];
-    const target = String(value);
+    const target = normalizeOptionValue(value);
 
-    return keys.some((candidate) => String(options?.[candidate] ?? '') === target);
+    return keys.some(
+        (candidate) => normalizeOptionValue(options?.[candidate] ?? '') === target,
+    );
 };
 
 const selectionEntries = (selected) =>
@@ -72,10 +76,20 @@ const matchVariantId = (variants, selected, variantMatchesSelection) => {
     return match?.id ?? null;
 };
 
-const isValueAvailable = (variants, selected, key, value, variantMatchesSelection) => {
+const variantMatchesPartial = (variant, partialSelected) => {
+    const entries = selectionEntries(partialSelected);
+
+    if (entries.length === 0) {
+        return false;
+    }
+
+    return entries.every(([entryKey, entryValue]) => optionMatches(variant.options, entryKey, entryValue));
+};
+
+const isValueAvailable = (variants, selected, key, value) => {
     const trial = { ...selected, [key]: value };
 
-    return variants.some((variant) => variantMatchesSelection(variant, trial));
+    return variants.some((variant) => variantMatchesPartial(variant, trial));
 };
 
 const readOptionFromVariant = (variant, key) => {
@@ -240,9 +254,10 @@ const initVariantOptions = (root) => {
                 return;
             }
 
-            const available = isValueAvailable(variants, selected, key, value, variantMatchesSelection);
-            element.toggleAttribute('data-unavailable', ! available);
-            element.setAttribute('aria-disabled', available ? 'false' : 'true');
+            const available = isValueAvailable(variants, selected, key, value);
+            const isActive = element.hasAttribute('data-active');
+            element.toggleAttribute('data-unavailable', ! available && ! isActive);
+            element.setAttribute('aria-disabled', available || isActive ? 'false' : 'true');
         });
 
         $$('.fs-product-option[data-option-key]', root).forEach((element) => {
@@ -252,9 +267,10 @@ const initVariantOptions = (root) => {
                 return;
             }
 
-            const available = isValueAvailable(variants, selected, key, value, variantMatchesSelection);
-            element.toggleAttribute('data-unavailable', ! available);
-            element.disabled = ! available;
+            const available = isValueAvailable(variants, selected, key, value);
+            const isActive = element.hasAttribute('data-active');
+            element.toggleAttribute('data-unavailable', ! available && ! isActive);
+            element.disabled = ! available && ! isActive;
         });
     };
 
@@ -264,7 +280,7 @@ const initVariantOptions = (root) => {
 
         otherKeys.forEach((key) => {
             const current = selected[key];
-            if (current && ! isValueAvailable(variants, selected, key, current, variantMatchesSelection)) {
+            if (current && ! isValueAvailable(variants, selected, key, current)) {
                 const fallback = $$(`.fs-product-option[data-option-key="${key}"]`, root).find(
                     (element) => ! element.hasAttribute('data-unavailable'),
                 );
@@ -307,11 +323,30 @@ const initVariantOptions = (root) => {
     $$('[data-swatch][data-option-key]', root).forEach(register);
     $$('.fs-product-option[data-option-key]', root).forEach(register);
 
-    const bootstrap = variants[0];
+    const bootstrap =
+        variants.find((variant) =>
+            optionKeysOnPage.every((key) => readOptionFromVariant(variant, key) !== null),
+        ) ?? null;
+
     if (bootstrap) {
-        ['color', 'storage', 'size', 'volume'].forEach((key) => {
+        optionKeysOnPage.forEach((key) => {
             const value = readOptionFromVariant(bootstrap, key);
-            if (value !== null && optionKeysOnPage.includes(key)) {
+            if (value !== null) {
+                selected[key] = value;
+            }
+        });
+    } else {
+        $$('[data-swatch][data-active][data-option-key]', root).forEach((element) => {
+            const key = element.getAttribute('data-option-key');
+            const value = element.getAttribute('data-option-value');
+            if (key && value != null) {
+                selected[key] = value;
+            }
+        });
+        $$('.fs-product-option[data-active][data-option-key]', root).forEach((element) => {
+            const key = element.getAttribute('data-option-key');
+            const value = element.getAttribute('data-option-value');
+            if (key && value != null) {
                 selected[key] = value;
             }
         });

@@ -3302,10 +3302,9 @@ html:has(body.lebasino-page) {
     color: #9ca3af;
 }
 
-.lebasino-page .fs-product-swatch[data-unavailable] {
+.lebasino-page .fs-product-swatch[data-unavailable]:not([data-active]) {
     opacity: 0.35;
     cursor: not-allowed;
-    pointer-events: none;
 }
 
 .lebasino-page .fs-product-variant-unavailable {
