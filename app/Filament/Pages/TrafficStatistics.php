@@ -5,8 +5,9 @@ namespace App\Filament\Pages;
 use App\Actions\Reports\ExportTrafficStatsCsv;
 use App\Enums\TrafficEntityType;
 use App\Filament\Concerns\ChecksAdminPageAccess;
-use App\Support\SchemaGuard;
+use App\Services\Traffic\TrafficSessionAnalyticsService;
 use App\Services\Traffic\TrafficStatsService;
+use App\Support\SchemaGuard;
 use BackedEnum;
 use Carbon\Carbon;
 use Filament\Actions\Action;
@@ -106,10 +107,13 @@ class TrafficStatistics extends Page
         }
 
         $service = app(TrafficStatsService::class);
+        $sessionsEnabled = SchemaGuard::hasTable('traffic_sessions');
+        $sessionAnalytics = $sessionsEnabled ? app(TrafficSessionAnalyticsService::class) : null;
 
         return [
             'fromLabel' => $from->format('Y/m/d'),
             'toLabel' => $to->format('Y/m/d'),
+            'sessionsEnabled' => $sessionsEnabled,
             'totalViews' => $service->totalViewsBetween($from, $to),
             'productViews' => $service->totalViewsBetween($from, $to, TrafficEntityType::Product),
             'blogViews' => $service->totalViewsBetween($from, $to, TrafficEntityType::BlogPost),
@@ -119,6 +123,16 @@ class TrafficStatistics extends Page
             'topBlogPosts' => $service->topByType(TrafficEntityType::BlogPost, $from, $to),
             'topPages' => $service->topByType(TrafficEntityType::Page, $from, $to),
             'topCategories' => $service->topByType(TrafficEntityType::Category, $from, $to),
+            'uniqueSessions' => $sessionAnalytics?->uniqueSessionsBetween($from, $to) ?? 0,
+            'avgPagesPerSession' => $sessionAnalytics?->avgPagesPerSession($from, $to) ?? 0,
+            'avgSessionDurationSeconds' => $sessionAnalytics?->avgSessionDurationSeconds($from, $to) ?? 0,
+            'bounceRatePercent' => $sessionAnalytics?->bounceRatePercent($from, $to) ?? 0,
+            'sessionsBySource' => $sessionAnalytics?->sessionsBySource($from, $to) ?? collect(),
+            'topReferrers' => $sessionAnalytics?->topReferrerHosts($from, $to) ?? collect(),
+            'topLandingPaths' => $sessionAnalytics?->topLandingPaths($from, $to) ?? collect(),
+            'sessionsByDevice' => $sessionAnalytics?->sessionsByDevice($from, $to) ?? collect(),
+            'recentSessions' => $sessionAnalytics?->recentSessions($from, $to) ?? collect(),
+            'sessionAnalytics' => $sessionAnalytics,
         ];
     }
 }

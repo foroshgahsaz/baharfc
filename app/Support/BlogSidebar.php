@@ -35,10 +35,12 @@ class BlogSidebar
         if (Schema::hasTable('blog_tags')) {
             $popularTags = BlogTag::query()
                 ->withCount(['posts as published_posts_count' => $publishedCount])
-                ->having('published_posts_count', '>', 0)
                 ->orderByDesc('published_posts_count')
-                ->limit(24)
-                ->get();
+                ->limit(48)
+                ->get()
+                ->filter(fn (BlogTag $tag) => $tag->published_posts_count > 0)
+                ->take(24)
+                ->values();
         }
 
         $recentPosts = BlogPost::query()

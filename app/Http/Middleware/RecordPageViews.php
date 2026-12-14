@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\Traffic\TrafficHitResolver;
-use App\Services\Traffic\TrafficStatsService;
+use App\Services\Traffic\TrafficPageViewRecorder;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,16 +30,20 @@ class RecordPageViews
             return $response;
         }
 
-        if ($request->routeIs('products.show') && $response->headers->get('X-Page-Cache') === 'HIT') {
-            return $response;
-        }
-
         $hit = app(TrafficHitResolver::class)->resolve($request);
-        if ($hit === null) {
-            return $response;
-        }
 
-        app(TrafficStatsService::class)->record($hit['type'], $hit['key']);
+        $productCacheHit = $request->routeIs('products.show')
+            && $response->headers->get('X-Page-Cache') === 'HIT';
+
+        $recordDaily = $hit !== null && ! $productCacheHit;
+
+        app(TrafficPageViewRecorder::class)->record(
+            $request,
+            $hit,
+            $response,
+            recordDailyStat: $recordDaily,
+            recordSession: true,
+        );
 
         return $response;
     }

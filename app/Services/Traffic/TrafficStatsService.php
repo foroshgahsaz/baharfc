@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\TrafficDailyStat;
 use Carbon\CarbonInterface;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 
 class TrafficStatsService
@@ -35,7 +36,7 @@ class TrafficStatsService
                     'entity_key' => $key,
                     'views' => 1,
                 ]);
-            } catch (\Illuminate\Database\QueryException) {
+            } catch (QueryException) {
                 (clone $query)->increment('views');
             }
         }
@@ -80,11 +81,25 @@ class TrafficStatsService
 
     public function pageLabel(string $key): string
     {
+        if (str_starts_with($key, 'shop_page:')) {
+            return 'صفحه: '.mb_substr($key, strlen('shop_page:'));
+        }
+
         return match ($key) {
             'home' => 'صفحه اصلی',
             'blog_index' => 'فهرست بلاگ',
+            'blog_category' => 'دسته بلاگ',
+            'blog_tag' => 'برچسب بلاگ',
+            'blog_author' => 'نویسنده بلاگ',
+            'blog_archive' => 'آرشیو بلاگ',
+            'blog_search' => 'جستجوی بلاگ',
             'products_index' => 'فهرست محصولات',
             'contact' => 'تماس با ما',
+            'cart' => 'سبد خرید',
+            'checkout' => 'تسویه حساب',
+            'account' => 'حساب کاربری',
+            'login' => 'ورود',
+            'register' => 'ثبت‌نام',
             default => $key,
         };
     }
