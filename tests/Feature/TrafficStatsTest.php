@@ -13,6 +13,7 @@ use App\Models\TrafficSessionHit;
 use App\Models\User;
 use Database\Seeders\AdminRoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class TrafficStatsTest extends TestCase
@@ -155,6 +156,44 @@ class TrafficStatsTest extends TestCase
         )->assertNoContent();
 
         $this->assertSame(45, (int) $hit->fresh()->duration_seconds);
+    }
+
+    public function test_traffic_report_renders_with_session_analytics_data(): void
+    {
+        $this->seed(AdminRoleSeeder::class);
+
+        $sessionId = (string) Str::uuid();
+        TrafficSession::query()->create([
+            'id' => $sessionId,
+            'started_at' => now(),
+            'last_activity_at' => now(),
+            'source' => 'organic_search',
+            'referrer_host' => 'www.google.com',
+            'device_type' => 'mobile',
+            'landing_path' => '/',
+            'exit_path' => '/products',
+            'hits_count' => 2,
+            'total_duration_seconds' => 120,
+        ]);
+
+        TrafficSessionHit::query()->create([
+            'traffic_session_id' => $sessionId,
+            'viewed_at' => now(),
+            'path' => '/',
+            'entity_type' => 'page',
+            'entity_key' => 'home',
+        ]);
+
+        $manager = User::factory()->create([
+            'is_admin' => false,
+            'admin_role_id' => AdminRole::query()->where('slug', 'shop_manager')->value('id'),
+        ]);
+
+        $this->actingAs($manager)
+            ->get('/admin/traffic-statistics')
+            ->assertOk()
+            ->assertSee('بازدیدکننده یکتا')
+            ->assertSee('www.google.com');
     }
 
     public function test_shop_manager_can_open_traffic_report(): void
