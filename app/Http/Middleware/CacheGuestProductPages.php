@@ -3,12 +3,13 @@
 namespace App\Http\Middleware;
 
 use App\Services\Traffic\TrafficHitResolver;
-use App\Services\Traffic\TrafficStatsService;
+use App\Services\Traffic\TrafficPageViewRecorder;
 use App\Support\ShopMenu;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class CacheGuestProductPages
 {
@@ -49,6 +50,15 @@ class CacheGuestProductPages
             return;
         }
 
-        app(TrafficStatsService::class)->record($hit['type'], $hit['key']);
+        $response = new SymfonyResponse;
+        $response->headers->set('X-Page-Cache', 'HIT');
+
+        app(TrafficPageViewRecorder::class)->record(
+            $request,
+            $hit,
+            $response,
+            recordDailyStat: true,
+            recordSession: false,
+        );
     }
 }

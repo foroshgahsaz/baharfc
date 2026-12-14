@@ -6,10 +6,11 @@ use App\Http\Controllers\Shop\BlogController;
 use App\Http\Controllers\Shop\BlogFeedController;
 use App\Http\Controllers\Shop\ContactController;
 use App\Http\Controllers\Shop\HomeController;
-use App\Http\Controllers\Shop\ShopPageController;
 use App\Http\Controllers\Shop\OrderInvoiceController;
 use App\Http\Controllers\Shop\ProductController;
+use App\Http\Controllers\Shop\ShopPageController;
 use App\Http\Controllers\Shop\SitemapController;
+use App\Http\Controllers\Shop\TrafficSessionPingController;
 use App\Livewire\Account\AccountIndex;
 use App\Livewire\Auth\CustomerLogin;
 use App\Livewire\Auth\CustomerRegister;
@@ -38,6 +39,9 @@ Route::get('/category/{slug}', [ProductController::class, 'category'])->name('ca
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::post('/traffic/ping', TrafficSessionPingController::class)
+    ->middleware('throttle:traffic-ping')
+    ->name('traffic.ping');
 Route::get('/cart', CartPage::class)->name('cart.index');
 
 Route::middleware(['auth', 'throttle:checkout'])->group(function (): void {

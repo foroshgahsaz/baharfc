@@ -10,6 +10,7 @@ use App\Services\LogSmsSender;
 use App\Services\Payment\PaymentConfiguration;
 use App\Support\AdminBar\AdminBarBuilder;
 use App\Support\FrameworkWritablePaths;
+use App\Support\MobileSearchHub;
 use App\Support\PersistentBackupStorage;
 use App\Support\PersistentLogStorage;
 use App\Support\PublicUploadStorage;
@@ -19,6 +20,7 @@ use App\Support\ShopMobileNav;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -80,7 +82,7 @@ class AppServiceProvider extends ServiceProvider
         $shareHeaderMenu = function ($view): void {
             $data = $view->getData();
             $items = $data['headerMenuItems'] ?? null;
-            if ($items instanceof \Illuminate\Support\Collection && $items->isNotEmpty()) {
+            if ($items instanceof Collection && $items->isNotEmpty()) {
                 return;
             }
 
@@ -115,7 +117,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             try {
-                $view->with('mobileSearchHub', \App\Support\MobileSearchHub::data());
+                $view->with('mobileSearchHub', MobileSearchHub::data());
             } catch (\Throwable) {
                 $view->with('mobileSearchHub', [
                     'popular' => [],
@@ -153,6 +155,10 @@ class AppServiceProvider extends ServiceProvider
             $key = $request->user()?->id ?: $request->ip();
 
             return Limit::perMinute(15)->by((string) $key);
+        });
+
+        RateLimiter::for('traffic-ping', function (Request $request) {
+            return Limit::perMinute(120)->by($request->ip());
         });
 
         Order::observe(OrderObserver::class);
