@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'name',
     'slug',
+    'import_code',
     'type',
     'category_id',
     'brand_id',

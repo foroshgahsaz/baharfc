@@ -36,9 +36,11 @@ class ProductExcelImportTest extends TestCase
             'is_active' => true,
         ]);
 
+        $product->update(['import_code' => '5114']);
+
         ProductVariant::query()->create([
             'product_id' => $product->id,
-            'sku' => '5114',
+            'sku' => '5114-سرمه-ای-48',
             'name' => 'سرمه ای / 48',
             'price' => 50_000_000,
             'stock' => 1,
@@ -52,7 +54,7 @@ class ProductExcelImportTest extends TestCase
         $result = app(ProductExcelImportService::class)->import($path, allowCreate: true);
 
         $this->assertGreaterThanOrEqual(1, $result['variants_updated']);
-        $variant = ProductVariant::query()->where('sku', '5114')->firstOrFail();
+        $variant = ProductVariant::query()->where('sku', '5114-سرمه-ای-48')->firstOrFail();
         $this->assertSame(70_000_000, (int) $variant->price);
         $this->assertSame('<p>توضیح ثابت سایت</p>', $product->fresh()->description);
     }
