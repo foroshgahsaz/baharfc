@@ -181,6 +181,34 @@ const syncProductStickyTop = () => {
     document.documentElement.style.setProperty('--fs-product-sticky-top', `${top}px`);
 };
 
+const collectGalleryUrls = (root) => {
+    const fromThumbs = $$('[data-product-thumb]', root)
+        .map((thumb) => thumb.getAttribute('data-product-thumb'))
+        .filter((url) => typeof url === 'string' && url !== '');
+
+    if (fromThumbs.length > 0) {
+        return [...new Set(fromThumbs)];
+    }
+
+    const mainSrc = $('[data-product-main-img]', root)?.src;
+
+    return mainSrc ? [mainSrc] : [];
+};
+
+const syncGalleryThumbByUrl = (root, url) => {
+    const mainImg = $('[data-product-main-img]', root);
+    if (mainImg && url) {
+        mainImg.src = url;
+    }
+
+    $$('[data-product-thumb]', root).forEach((thumb) => {
+        const thumbUrl = thumb.getAttribute('data-product-thumb');
+        const isActive = thumbUrl === url;
+        thumb.toggleAttribute('data-active', isActive);
+        thumb.setAttribute('aria-current', isActive ? 'true' : 'false');
+    });
+};
+
 const initGallery = (root) => {
     const mainImg = $('[data-product-main-img]', root);
     const zoomBtn = $('[data-product-zoom]', root);
@@ -192,31 +220,97 @@ const initGallery = (root) => {
                 return;
             }
 
-            mainImg.src = url;
-            $$('[data-product-thumb]', root).forEach((t) => {
-                t.toggleAttribute('data-active', t === thumb);
-                t.setAttribute('aria-current', t === thumb ? 'true' : 'false');
-            });
+            syncGalleryThumbByUrl(root, url);
         });
     });
 
     const openZoom = () => {
-        if (! mainImg?.src) {
+        const galleryUrls = collectGalleryUrls(root);
+        const startUrl = mainImg?.src;
+
+        if (! startUrl || galleryUrls.length === 0) {
             return;
+        }
+
+        let index = galleryUrls.indexOf(startUrl);
+        if (index < 0) {
+            index = 0;
         }
 
         const overlay = document.createElement('div');
         overlay.className = 'fs-product-zoom-overlay';
         overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-label', 'بزرگنمایی تصویر');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'گالری بزرگنمایی محصول');
+
+        const hasMany = galleryUrls.length > 1;
+
         overlay.innerHTML = `
             <button type="button" class="fs-product-zoom-close" aria-label="بستن">×</button>
+            ${hasMany ? '<button type="button" class="fs-product-zoom-nav fs-product-zoom-prev" aria-label="تصویر قبلی">‹</button>' : ''}
             <div class="fs-product-zoom-stage">
-                <img src="${mainImg.src}" alt="${mainImg.alt || ''}" />
+                <img src="" alt="${mainImg?.alt || ''}" data-product-zoom-img />
             </div>
+            ${hasMany ? '<button type="button" class="fs-product-zoom-nav fs-product-zoom-next" aria-label="تصویر بعدی">›</button>' : ''}
+            ${hasMany ? '<p class="fs-product-zoom-counter" data-product-zoom-counter></p>' : ''}
         `;
 
-        const close = () => overlay.remove();
+        const zoomImg = $('[data-product-zoom-img]', overlay);
+        const counter = $('[data-product-zoom-counter]', overlay);
+        const prevBtn = $('.fs-product-zoom-prev', overlay);
+        const nextBtn = $('.fs-product-zoom-next', overlay);
+
+        const showAt = (nextIndex) => {
+            index = (nextIndex + galleryUrls.length) % galleryUrls.length;
+            const url = galleryUrls[index];
+
+            if (zoomImg) {
+                zoomImg.src = url;
+            }
+
+            if (counter) {
+                counter.textContent = `${index + 1} / ${galleryUrls.length}`;
+            }
+
+            syncGalleryThumbByUrl(root, url);
+        };
+
+        const close = () => {
+            document.removeEventListener('keydown', onKeydown);
+            overlay.remove();
+        };
+
+        const onKeydown = (event) => {
+            if (event.key === 'Escape') {
+                close();
+
+                return;
+            }
+
+            if (! hasMany) {
+                return;
+            }
+
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+                event.preventDefault();
+                showAt(index + 1);
+            }
+
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                showAt(index - 1);
+            }
+        };
+
+        prevBtn?.addEventListener('click', (event) => {
+            event.stopPropagation();
+            showAt(index - 1);
+        });
+
+        nextBtn?.addEventListener('click', (event) => {
+            event.stopPropagation();
+            showAt(index + 1);
+        });
 
         overlay.addEventListener('click', (event) => {
             if (event.target === overlay || event.target.closest('.fs-product-zoom-close')) {
@@ -224,17 +318,10 @@ const initGallery = (root) => {
             }
         });
 
-        document.addEventListener(
-            'keydown',
-            (event) => {
-                if (event.key === 'Escape') {
-                    close();
-                }
-            },
-            { once: true },
-        );
-
+        document.addEventListener('keydown', onKeydown);
         document.body.appendChild(overlay);
+        showAt(index);
+        overlay.querySelector('.fs-product-zoom-close')?.focus();
     };
 
     zoomBtn?.addEventListener('click', openZoom);
