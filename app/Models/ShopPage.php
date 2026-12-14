@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ShopPageStatus;
 use App\Enums\ShopPageType;
+use App\Support\Shop\ShopPageBlockNormalizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -118,6 +119,22 @@ class ShopPage extends Model
 
     public function hasBlocks(): bool
     {
-        return \App\Support\Shop\ShopPageBlockNormalizer::hasRenderableBlocks($this->blocks);
+        return ShopPageBlockNormalizer::hasRenderableBlocks($this->blocks);
+    }
+
+    public function storefrontUrl(): ?string
+    {
+        return match ($this->type) {
+            ShopPageType::Home => route('home'),
+            ShopPageType::Static => filled($this->slug)
+                ? route('shop.pages.show', $this->slug)
+                : null,
+            ShopPageType::Category => $this->category?->slug
+                ? route('categories.show', $this->category->slug)
+                : null,
+            ShopPageType::BlogIndex => route('blog.index'),
+            ShopPageType::ProductsIndex => route('products.index'),
+            ShopPageType::Contact => route('contact'),
+        };
     }
 }

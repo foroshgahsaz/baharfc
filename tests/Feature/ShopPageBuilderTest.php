@@ -38,6 +38,29 @@ class ShopPageBuilderTest extends TestCase
             ->assertSee('متن تست صفحه اصلی', false);
     }
 
+    public function test_shop_page_storefront_url_resolves_by_type(): void
+    {
+        $page = ShopPage::query()->create([
+            'title' => 'خانه',
+            'type' => ShopPageType::Home,
+            'status' => ShopPageStatus::Draft,
+            'is_home' => true,
+            'blocks' => [],
+        ]);
+
+        $this->assertSame(route('home'), $page->storefrontUrl());
+
+        $static = ShopPage::query()->create([
+            'title' => 'درباره',
+            'slug' => 'about',
+            'type' => ShopPageType::Static,
+            'status' => ShopPageStatus::Draft,
+            'blocks' => [],
+        ]);
+
+        $this->assertSame(route('shop.pages.show', 'about'), $static->storefrontUrl());
+    }
+
     public function test_static_shop_page_is_available_by_slug(): void
     {
         ShopPage::query()->create([

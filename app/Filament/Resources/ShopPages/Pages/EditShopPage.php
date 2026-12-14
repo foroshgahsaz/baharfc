@@ -4,8 +4,10 @@ namespace App\Filament\Resources\ShopPages\Pages;
 
 use App\Filament\Resources\ShopPages\ShopPageResource;
 use App\Support\BlogHtmlSanitizer;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Icons\Heroicon;
 
 class EditShopPage extends EditRecord
 {
@@ -14,6 +16,12 @@ class EditShopPage extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('view_storefront')
+                ->label('مشاهده در سایت')
+                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                ->url(fn (): ?string => $this->getRecord()->storefrontUrl())
+                ->openUrlInNewTab()
+                ->visible(fn (): bool => filled($this->getRecord()->storefrontUrl())),
             DeleteAction::make(),
         ];
     }

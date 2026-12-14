@@ -94,8 +94,9 @@ class ShopPageForm
                             ->columnSpanFull(),
                     ]),
                 Section::make('چینش صفحه (پیج‌بیلدر)')
-                    ->description('ویجت‌ها را بچینید؛ برای هر ویجت فاصله بالا/پایین و عرض را در بخش «فاصله و استایل» تنظیم کنید.')
+                    ->description('مثل المنتور: ویجت اضافه کنید، با درگ‌اند‌دراپ بچینید، روی پیش‌نمایش کلیک کنید تا تنظیمات باز شود. کپی ویجت و جستجو در فهرست ویجت‌ها هم فعال است.')
                     ->icon(Heroicon::OutlinedSquares2x2)
+                    ->extraAttributes(['class' => 'spb-builder-section'])
                     ->schema([
                         ShopPageBlocks::builder(),
                     ]),
