@@ -26,6 +26,8 @@ return [
 
     'traffic' => [
         'enabled' => env('SHOP_TRAFFIC_STATS', true),
+        'session_cookie' => 'bahar_tr_visit',
+        'session_idle_minutes' => (int) env('SHOP_TRAFFIC_SESSION_IDLE_MINUTES', 30),
     ],
 
     'cache' => [

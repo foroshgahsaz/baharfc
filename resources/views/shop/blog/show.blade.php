@@ -60,7 +60,7 @@
                     {!! $post->renderedBody() !!}
                 </div>
 
-                @if ($post->relationLoaded('tags') && $post->tags->isNotEmpty())
+                @if ($post->relationLoaded('tags') && $post->tags?->isNotEmpty())
                     <div class="fs-blog-single-tags">
                         <span>برچسب‌ها:</span>
                         @foreach ($post->tags as $tag)

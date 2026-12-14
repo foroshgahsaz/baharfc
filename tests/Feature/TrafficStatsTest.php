@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\TrafficEntityType;
+use App\Models\AdminRole;
 use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\TrafficDailyStat;
+use App\Models\TrafficSession;
+use App\Models\TrafficSessionHit;
 use App\Models\User;
 use Database\Seeders\AdminRoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -99,13 +102,68 @@ class TrafficStatsTest extends TestCase
         $this->assertSame(2, $views);
     }
 
+    public function test_visit_creates_session_with_referrer_source(): void
+    {
+        $this->withHeader('Referer', 'https://www.google.com/search?q=test')
+            ->get(route('home'))
+            ->assertOk();
+
+        $this->assertDatabaseCount('traffic_sessions', 1);
+        $session = TrafficSession::query()->first();
+        $this->assertSame('organic_search', $session->source->value);
+        $this->assertSame('www.google.com', $session->referrer_host);
+        $this->assertDatabaseHas('traffic_session_hits', [
+            'traffic_session_id' => $session->id,
+            'path' => '/',
+        ]);
+    }
+
+    public function test_second_page_in_same_session_records_journey(): void
+    {
+        Product::factory()->create([
+            'slug' => 'journey-product',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('home'))->assertOk();
+        $session = TrafficSession::query()->firstOrFail();
+
+        $this->withUnencryptedCookie('bahar_tr_visit', $session->id)
+            ->get(route('products.show', 'journey-product'))
+            ->assertOk();
+
+        $this->assertSame(1, TrafficSession::query()->count());
+        $session = $session->fresh();
+        $this->assertSame(2, $session->hits_count);
+        $this->assertSame(2, TrafficSessionHit::query()->where('traffic_session_id', $session->id)->count());
+    }
+
+    public function test_traffic_ping_extends_last_page_duration(): void
+    {
+        $this->get(route('home'))->assertOk();
+        $session = TrafficSession::query()->firstOrFail();
+        $hit = TrafficSessionHit::query()->where('traffic_session_id', $session->id)->firstOrFail();
+
+        $this->call(
+            'POST',
+            route('traffic.ping'),
+            [],
+            ['bahar_tr_visit' => $session->id],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
+            json_encode(['seconds' => 45], JSON_THROW_ON_ERROR),
+        )->assertNoContent();
+
+        $this->assertSame(45, (int) $hit->fresh()->duration_seconds);
+    }
+
     public function test_shop_manager_can_open_traffic_report(): void
     {
         $this->seed(AdminRoleSeeder::class);
 
         $manager = User::factory()->create([
             'is_admin' => false,
-            'admin_role_id' => \App\Models\AdminRole::query()->where('slug', 'shop_manager')->value('id'),
+            'admin_role_id' => AdminRole::query()->where('slug', 'shop_manager')->value('id'),
         ]);
 
         $this->actingAs($manager)

@@ -40,11 +40,55 @@ class TrafficHitResolver
                 'type' => TrafficEntityType::BlogPost,
                 'key' => (string) $route->parameter('slug'),
             ],
+            'blog.category' => [
+                'type' => TrafficEntityType::Page,
+                'key' => 'blog_category',
+            ],
+            'blog.tag' => [
+                'type' => TrafficEntityType::Page,
+                'key' => 'blog_tag',
+            ],
+            'blog.author' => [
+                'type' => TrafficEntityType::Page,
+                'key' => 'blog_author',
+            ],
+            'blog.archive' => [
+                'type' => TrafficEntityType::Page,
+                'key' => 'blog_archive',
+            ],
+            'blog.search' => [
+                'type' => TrafficEntityType::Page,
+                'key' => 'blog_search',
+            ],
             'products.show' => [
                 'type' => TrafficEntityType::Product,
                 'key' => (string) $route->parameter('slug'),
             ],
+            'categories.show' => [
+                'type' => TrafficEntityType::Category,
+                'key' => (string) $route->parameter('slug'),
+            ],
             'products.index' => $this->resolveProductIndex($request),
+            'shop.pages.show' => [
+                'type' => TrafficEntityType::Page,
+                'key' => 'shop_page:'.(string) $route->parameter('slug'),
+            ],
+            'cart.index' => [
+                'type' => TrafficEntityType::Page,
+                'key' => 'cart',
+            ],
+            'checkout.index', 'checkout.payment' => [
+                'type' => TrafficEntityType::Page,
+                'key' => 'checkout',
+            ],
+            'account.index' => [
+                'type' => TrafficEntityType::Page,
+                'key' => 'account',
+            ],
+            'login', 'register' => [
+                'type' => TrafficEntityType::Page,
+                'key' => $name,
+            ],
             default => null,
         };
     }
