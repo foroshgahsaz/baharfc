@@ -4,8 +4,9 @@ namespace App\Livewire\Shop;
 
 use App\Actions\Account\SaveUserAddress;
 use App\Http\Requests\Account\StoreAddressRequest;
+use App\Livewire\Concerns\ResolvesMapLocationForAddress;
+use App\Models\Address;
 use App\Support\IranLocations;
-use App\Support\NominatimReverseGeocoder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
@@ -14,6 +15,7 @@ use Livewire\Component;
 class CheckoutAddressModal extends Component
 {
     use AuthorizesRequests;
+    use ResolvesMapLocationForAddress;
 
     public bool $show = false;
 
@@ -61,30 +63,6 @@ class CheckoutAddressModal extends Component
         }
     }
 
-    public function resolveMapLocation(float $latitude, float $longitude, NominatimReverseGeocoder $geocoder): void
-    {
-        $this->latitude = $latitude;
-        $this->longitude = $longitude;
-
-        $result = $geocoder->reverse($latitude, $longitude);
-
-        if (filled($result['province'] ?? null)) {
-            $this->province = (string) $result['province'];
-        }
-
-        if (filled($result['city'] ?? null)) {
-            $this->city = (string) $result['city'];
-        }
-
-        if (filled($result['address_line'] ?? null)) {
-            $this->addressLine = (string) $result['address_line'];
-        }
-
-        if (filled($result['postal_code'] ?? null)) {
-            $this->postalCode = (string) $result['postal_code'];
-        }
-    }
-
     public function save(SaveUserAddress $action): void
     {
         $rules = (new StoreAddressRequest)->rules();
@@ -111,7 +89,7 @@ class CheckoutAddressModal extends Component
             'postalCode.regex' => $messages['postal_code.regex'] ?? '',
         ]);
 
-        $this->authorize('create', \App\Models\Address::class);
+        $this->authorize('create', Address::class);
 
         $address = $action->execute(Auth::user(), [
             'title' => $validated['addressTitle'],

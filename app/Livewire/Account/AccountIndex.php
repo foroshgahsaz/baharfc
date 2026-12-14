@@ -6,6 +6,7 @@ use App\Actions\Account\SetDefaultAddress;
 use App\Http\Requests\Account\StoreAddressRequest;
 use App\Http\Requests\Account\UpdateAddressRequest;
 use App\Http\Requests\Account\UpdateProfileRequest;
+use App\Livewire\Concerns\ResolvesMapLocationForAddress;
 use App\Models\Address;
 use App\Support\IranLocations;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -18,6 +19,7 @@ use Livewire\Component;
 class AccountIndex extends Component
 {
     use AuthorizesRequests;
+    use ResolvesMapLocationForAddress;
 
     public string $activeTab = 'profile';
 
@@ -46,6 +48,10 @@ class AccountIndex extends Component
     public ?string $postalCode = null;
 
     public bool $isDefault = false;
+
+    public ?float $latitude = null;
+
+    public ?float $longitude = null;
 
     public function mount(): void
     {
@@ -83,6 +89,7 @@ class AccountIndex extends Component
         $this->editingAddressId = null;
         $this->recipientName = Auth::user()->name;
         $this->addressPhone = Auth::user()->phone ?? '';
+        $this->dispatch('checkout-map-init');
     }
 
     public function openEditAddress(int $addressId): void
@@ -99,7 +106,10 @@ class AccountIndex extends Component
         $this->addressLine = $address->address_line;
         $this->postalCode = $address->postal_code;
         $this->isDefault = $address->is_default;
+        $this->latitude = $address->latitude;
+        $this->longitude = $address->longitude;
         $this->showAddressForm = true;
+        $this->dispatch('checkout-map-init');
     }
 
     public function updatedProvince(): void
@@ -145,6 +155,8 @@ class AccountIndex extends Component
             'address_line' => $validated['addressLine'],
             'postal_code' => $validated['postalCode'],
             'is_default' => $validated['isDefault'] ?? false,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
         ];
 
         $user = Auth::user();
@@ -201,6 +213,8 @@ class AccountIndex extends Component
             'addressLine',
             'postalCode',
             'isDefault',
+            'latitude',
+            'longitude',
         ]);
     }
 

@@ -4,7 +4,9 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\ChecksAdminPageAccess;
 use App\Models\Category;
+use App\Models\ProductExcelImportLog;
 use App\Services\Catalog\ProductExcelImportService;
+use App\Support\SchemaGuard;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -21,6 +23,7 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -81,10 +84,10 @@ class ProductExcelImport extends Page implements HasSchemas
                     ->hiddenLabel()
                     ->content(new HtmlString(
                         '<ul style="margin:0;padding-inline-start:1.1rem;line-height:1.8;font-size:0.9rem;">'.
-                        '<li>ردیف‌ها با <strong>code</strong> شناسایی می‌شوند (هر روز می‌توانید همان فایل را آپلود کنید).</li>'.
-                        '<li>فقط ستون‌هایی که در <strong>ردیف اول</strong> هستند به‌روز می‌شوند؛ تصاویر، توضیحات و فیلدهای غیرموجود در اکسل دست نخورده می‌مانند.</li>'.
-                        '<li>سلول خالی = بدون تغییر برای همان فیلد.</li>'.
-                        '<li>ستون <code>?</code> در فایل شما به‌عنوان بارکد در گزینه‌های تنوع ذخیره می‌شود.</li>'.
+                        '<li><strong>code</strong> = کد محصول (یکسان برای همه تنوع‌ها)؛ هر ردیف با <strong>color + size</strong> یک تنوع است.</li>'.
+                        '<li>ستون‌ها: price, unit, count, title, code, color, size, category</li>'.
+                        '<li>فقط ستون‌های موجود در ردیف اول فایل به‌روز می‌شوند؛ تصویر و توضیحات محصول دست‌نخورده می‌ماند.</li>'.
+                        '<li>دسته (<strong>category</strong>) فقط هنگام <em>ایجاد</em> محصول جدید از اکسل اعمال می‌شود.</li>'.
                         '</ul>'
                     )),
                 FileUpload::make('file')
@@ -98,7 +101,7 @@ class ProductExcelImport extends Page implements HasSchemas
                     ->disk('local')
                     ->directory('imports/products')
                     ->visibility('private')
-                    ->helperText('ستون‌های پشتیبانی‌شده: price, unit, count, title, ?, code, color, size'),
+                    ->helperText('ستون‌ها: price, unit, count, title, code, color, size, category'),
                 Select::make('default_category_id')
                     ->label('دسته پیش‌فرض (فقط محصول جدید)')
                     ->options(fn () => Category::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'))
@@ -113,7 +116,7 @@ class ProductExcelImport extends Page implements HasSchemas
 
     public function content(Schema $schema): Schema
     {
-        return $schema->components([
+        $components = [
             Section::make('ورود اکسل')
                 ->schema([
                     Form::make([EmbeddedSchema::make('form')])
@@ -128,7 +131,53 @@ class ProductExcelImport extends Page implements HasSchemas
                             ]),
                         ]),
                 ]),
-        ]);
+        ];
+
+        if (SchemaGuard::hasTable('product_excel_import_logs')) {
+            $components[] = Section::make('سابقه بارگذاری‌ها')
+                ->schema([
+                    Placeholder::make('import_logs')
+                        ->hiddenLabel()
+                        ->content(fn () => new HtmlString($this->importLogsTableHtml())),
+                ])
+                ->collapsed();
+        }
+
+        return $schema->components($components);
+    }
+
+    private function importLogsTableHtml(): string
+    {
+        $logs = ProductExcelImportLog::query()
+            ->with('user:id,name')
+            ->latest()
+            ->limit(15)
+            ->get();
+
+        if ($logs->isEmpty()) {
+            return '<p style="color:#64748b;font-size:0.9rem;">هنوز بارگذاری ثبت نشده است.</p>';
+        }
+
+        $rows = $logs->map(function (ProductExcelImportLog $log) {
+            $when = $log->created_at?->timezone(config('app.timezone'))->format('Y/m/d H:i') ?? '—';
+            $who = e($log->user?->name ?? 'سیستم');
+            $file = e($log->file_name ?? '—');
+
+            return '<tr>'.
+                '<td style="padding:6px 8px;border-bottom:1px solid #eee;">'.$when.'</td>'.
+                '<td style="padding:6px 8px;border-bottom:1px solid #eee;">'.$who.'</td>'.
+                '<td style="padding:6px 8px;border-bottom:1px solid #eee;">'.$file.'</td>'.
+                '<td style="padding:6px 8px;border-bottom:1px solid #eee;">به‌روز: '.(int) $log->variants_updated.' | جدید: '.(int) $log->variants_created.' | محصول: '.(int) $log->products_created.' | رد: '.(int) $log->skipped.'</td>'.
+                '</tr>';
+        })->implode('');
+
+        return '<div style="overflow:auto;"><table style="width:100%;font-size:0.85rem;border-collapse:collapse;text-align:right;">'.
+            '<thead><tr>'.
+            '<th style="padding:6px 8px;text-align:right;">زمان</th>'.
+            '<th style="padding:6px 8px;text-align:right;">کاربر</th>'.
+            '<th style="padding:6px 8px;text-align:right;">فایل</th>'.
+            '<th style="padding:6px 8px;text-align:right;">خلاصه</th>'.
+            '</tr></thead><tbody>'.$rows.'</tbody></table></div>';
     }
 
     public function runImport(ProductExcelImportService $importer): void
@@ -145,10 +194,16 @@ class ProductExcelImport extends Page implements HasSchemas
         }
 
         try {
+            $fileLabel = is_string($state['file'] ?? null)
+                ? basename(is_array($state['file']) ? (string) reset($state['file']) : $state['file'])
+                : 'import.xlsx';
+
             $result = $importer->import(
                 $path,
                 (bool) ($state['allow_create'] ?? true),
                 filled($state['default_category_id'] ?? null) ? (int) $state['default_category_id'] : null,
+                Auth::id(),
+                $fileLabel,
             );
 
             $body = sprintf(
@@ -187,9 +242,6 @@ class ProductExcelImport extends Page implements HasSchemas
         return response()->download($path, 'product-import-sample.xlsx');
     }
 
-    /**
-     * @param  mixed  $file
-     */
     private function resolveUploadedPath(mixed $file): ?string
     {
         if (is_array($file)) {

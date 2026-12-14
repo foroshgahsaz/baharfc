@@ -1,3 +1,7 @@
+@pushOnce('head')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+@endPushOnce
+
 <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
     <h1 class="text-2xl font-bold text-slate-900">حساب کاربری</h1>
 
@@ -67,8 +71,12 @@
             @endunless
 
             @if ($showAddressForm)
-                <form wire:submit="saveAddress" class="mb-8 space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <form wire:submit="saveAddress" class="mb-8 space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm" data-checkout-map-root>
                     <h2 class="text-lg font-semibold text-slate-900">{{ $editingAddressId ? 'ویرایش آدرس' : 'آدرس جدید' }}</h2>
+                    <div class="address-map-wrap" wire:ignore>
+                        <div data-checkout-map class="address-map"></div>
+                        <p class="address-map-note text-xs text-slate-500 mt-2">برای انتخاب موقعیت روی نقشه کلیک کنید؛ استان، شهر و آدرس پر می‌شود.</p>
+                    </div>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
                             <label class="block text-sm font-medium text-slate-700">عنوان</label>

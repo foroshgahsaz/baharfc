@@ -3,9 +3,12 @@
 namespace App\Services\Catalog;
 
 use App\Enums\ProductType;
+use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductExcelImportLog;
 use App\Models\ProductVariant;
 use App\Support\JalaliDate;
+use App\Support\SchemaGuard;
 use App\Support\Spreadsheet\SimpleXlsxReader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -24,6 +27,7 @@ final class ProductExcelImportService
         'code' => 'code',
         'color' => 'color',
         'size' => 'size',
+        'category' => 'category',
         '?' => 'barcode',
         'barcode' => 'barcode',
         'کد' => 'code',
@@ -33,6 +37,9 @@ final class ProductExcelImportService
         'موجودی' => 'stock',
         'رنگ' => 'color',
         'سایز' => 'size',
+        'دسته' => 'category',
+        'دسته بندی' => 'category',
+        'category' => 'category',
     ];
 
     public function __construct(
@@ -46,11 +53,17 @@ final class ProductExcelImportService
      *   variants_updated: int,
      *   products_created: int,
      *   skipped: int,
-     *   errors: list<string>
+     *   errors: list<string>,
+     *   log_id: int|null
      * }
      */
-    public function import(string $path, bool $allowCreate = true, ?int $defaultCategoryId = null): array
-    {
+    public function import(
+        string $path,
+        bool $allowCreate = true,
+        ?int $defaultCategoryId = null,
+        ?int $userId = null,
+        ?string $fileName = null,
+    ): array {
         $sheet = $this->reader->read($path);
         $presentFields = $this->presentFields($sheet['headers']);
 
@@ -65,22 +78,24 @@ final class ProductExcelImportService
             'products_created' => 0,
             'skipped' => 0,
             'errors' => [],
+            'log_id' => null,
         ];
 
-        DB::transaction(function () use ($sheet, $presentFields, $allowCreate, $defaultCategoryId, &$stats): void {
+        DB::transaction(function () use ($sheet, $presentFields, $allowCreate, $defaultCategoryId, $userId, $fileName, &$stats): void {
             foreach ($sheet['rows'] as $line => $rawRow) {
                 $rowNumber = $line + 2;
                 $row = $this->normalizeRow($rawRow, $presentFields);
 
-                $code = $row['code'] ?? null;
-                if ($code === null || $code === '') {
+                $productCode = $row['code'] ?? null;
+                if ($productCode === null || $productCode === '') {
                     $stats['skipped']++;
                     $stats['errors'][] = "ردیف {$rowNumber}: code خالی است.";
 
                     continue;
                 }
 
-                $variant = ProductVariant::query()->where('sku', $code)->first();
+                $productCode = (string) $productCode;
+                $variant = $this->findVariant($productCode, $row, $presentFields);
 
                 if ($variant !== null) {
                     $this->updateExisting($variant, $row, $presentFields);
@@ -91,12 +106,12 @@ final class ProductExcelImportService
 
                 if (! $allowCreate) {
                     $stats['skipped']++;
-                    $stats['errors'][] = "ردیف {$rowNumber}: کد {$code} یافت نشد و ایجاد جدید غیرفعال است.";
+                    $stats['errors'][] = "ردیف {$rowNumber}: تنوع (code/color/size) یافت نشد و ایجاد غیرفعال است.";
 
                     continue;
                 }
 
-                $product = $this->resolveProductForNewRow($row, $presentFields, $defaultCategoryId, $stats);
+                $product = $this->resolveProduct($productCode, $row, $presentFields, $defaultCategoryId, $stats);
                 if ($product === null) {
                     $stats['skipped']++;
                     $stats['errors'][] = "ردیف {$rowNumber}: برای ایجاد، ستون title لازم است.";
@@ -104,13 +119,132 @@ final class ProductExcelImportService
                     continue;
                 }
 
-                $this->createVariant($product, $row, $presentFields);
+                $this->createVariant($product, $row, $presentFields, $productCode);
                 $stats['variants_created']++;
                 $this->syncProductPriceFromVariants($product, $presentFields);
             }
+
+            $stats['log_id'] = $this->recordLog($stats, $userId, $fileName);
         });
 
         return $stats;
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  list<string>  $presentFields
+     */
+    private function findVariant(string $productCode, array $row, array $presentFields): ?ProductVariant
+    {
+        $product = $this->findProduct($productCode, $row);
+        if ($product === null) {
+            return null;
+        }
+
+        $product->load('variants');
+
+        foreach ($product->variants as $variant) {
+            if ($this->variantMatchesRow($variant, $row, $presentFields)) {
+                return $variant;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    private function findProduct(string $productCode, array $row): ?Product
+    {
+        if (SchemaGuard::hasColumn('products', 'import_code')) {
+            $byCode = Product::query()->where('import_code', $productCode)->first();
+            if ($byCode !== null) {
+                return $byCode;
+            }
+        }
+
+        if (filled($row['title'] ?? null)) {
+            return Product::query()->where('name', (string) $row['title'])->first();
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  list<string>  $presentFields
+     */
+    private function variantMatchesRow(ProductVariant $variant, array $row, array $presentFields): bool
+    {
+        $options = is_array($variant->options) ? $variant->options : [];
+
+        if (in_array('color', $presentFields, true) && filled($row['color'] ?? null)) {
+            if (! $this->optionValueEquals($options, 'color', (string) $row['color'])) {
+                return false;
+            }
+        }
+
+        if (in_array('size', $presentFields, true) && filled($row['size'] ?? null)) {
+            if (! $this->optionValueEquals($options, 'size', (string) $row['size'])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @param  array<string, mixed>  $options
+     */
+    private function optionValueEquals(array $options, string $key, string $expected): bool
+    {
+        $aliases = match ($key) {
+            'color' => ['color', 'رنگ'],
+            'size' => ['size', 'سایز'],
+            default => [$key],
+        };
+
+        $expectedNorm = $this->normalizeToken($expected);
+
+        foreach ($aliases as $alias) {
+            if (! isset($options[$alias])) {
+                continue;
+            }
+            if ($this->normalizeToken((string) $options[$alias]) === $expectedNorm) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function normalizeToken(string $value): string
+    {
+        return mb_strtolower(trim(str_replace('‌', '', $value)));
+    }
+
+    /**
+     * @param  array<string, mixed>  $stats
+     */
+    private function recordLog(array $stats, ?int $userId, ?string $fileName): ?int
+    {
+        if (! SchemaGuard::hasTable('product_excel_import_logs')) {
+            return null;
+        }
+
+        $log = ProductExcelImportLog::query()->create([
+            'user_id' => $userId,
+            'file_name' => $fileName,
+            'rows_total' => $stats['rows_total'],
+            'variants_created' => $stats['variants_created'],
+            'variants_updated' => $stats['variants_updated'],
+            'products_created' => $stats['products_created'],
+            'skipped' => $stats['skipped'],
+            'errors' => array_slice($stats['errors'], 0, 50),
+        ]);
+
+        return $log->id;
     }
 
     /**
@@ -179,11 +313,7 @@ final class ProductExcelImportService
             return null;
         }
 
-        if ($field === 'price') {
-            return $this->parseIntegerAmount((string) $value);
-        }
-
-        if ($field === 'stock') {
+        if ($field === 'price' || $field === 'stock') {
             return $this->parseIntegerAmount((string) $value);
         }
 
@@ -251,22 +381,21 @@ final class ProductExcelImportService
      * @param  array<string, mixed>  $row
      * @param  list<string>  $presentFields
      */
-    private function resolveProductForNewRow(array $row, array $presentFields, ?int $defaultCategoryId, array &$stats): ?Product
+    private function resolveProduct(string $productCode, array $row, array $presentFields, ?int $defaultCategoryId, array &$stats): ?Product
     {
+        $existing = $this->findProduct($productCode, $row);
+        if ($existing !== null) {
+            $existing->load('variants');
+
+            return $existing;
+        }
+
         if (! in_array('title', $presentFields, true) || ! filled($row['title'] ?? null)) {
             return null;
         }
 
         $title = (string) $row['title'];
-        $product = Product::query()->where('name', $title)->first();
-
-        if ($product !== null) {
-            if ($defaultCategoryId && $product->category_id === null) {
-                $product->update(['category_id' => $defaultCategoryId]);
-            }
-
-            return $product;
-        }
+        $categoryId = $this->resolveCategoryId($row, $presentFields) ?? $defaultCategoryId;
 
         $productData = [
             'name' => $title,
@@ -276,8 +405,12 @@ final class ProductExcelImportService
             'is_active' => true,
         ];
 
-        if ($defaultCategoryId) {
-            $productData['category_id'] = $defaultCategoryId;
+        if (SchemaGuard::hasColumn('products', 'import_code')) {
+            $productData['import_code'] = $productCode;
+        }
+
+        if ($categoryId) {
+            $productData['category_id'] = $categoryId;
         }
 
         $product = Product::query()->create($productData);
@@ -290,17 +423,33 @@ final class ProductExcelImportService
      * @param  array<string, mixed>  $row
      * @param  list<string>  $presentFields
      */
-    private function createVariant(Product $product, array $row, array $presentFields): void
+    private function resolveCategoryId(array $row, array $presentFields): ?int
+    {
+        if (! in_array('category', $presentFields, true) || ! filled($row['category'] ?? null)) {
+            return null;
+        }
+
+        $name = (string) $row['category'];
+        $category = Category::query()->where('name', $name)->where('is_active', true)->first();
+
+        return $category?->id;
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  list<string>  $presentFields
+     */
+    private function createVariant(Product $product, array $row, array $presentFields, string $productCode): void
     {
         if ($product->type !== ProductType::Variable) {
             $product->update(['type' => ProductType::Variable]);
         }
 
-        $code = (string) $row['code'];
+        $variantSku = $this->buildVariantSku($productCode, $row, $presentFields);
         $variantData = [
             'product_id' => $product->id,
-            'sku' => $code,
-            'name' => $this->buildVariantName($row, $presentFields, $code),
+            'sku' => $variantSku,
+            'name' => $this->buildVariantName($row, $presentFields, $variantSku),
             'price' => in_array('price', $presentFields, true) && isset($row['price']) ? (int) $row['price'] : (int) $product->price,
             'stock' => in_array('stock', $presentFields, true) && isset($row['stock']) ? max(0, (int) $row['stock']) : 0,
             'options' => $this->mergeOptions([], $row, $presentFields),
@@ -309,6 +458,30 @@ final class ProductExcelImportService
         ];
 
         ProductVariant::query()->create($variantData);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  list<string>  $presentFields
+     */
+    private function buildVariantSku(string $productCode, array $row, array $presentFields): string
+    {
+        $parts = [$productCode];
+        if (in_array('color', $presentFields, true) && filled($row['color'] ?? null)) {
+            $parts[] = $this->slugToken((string) $row['color']);
+        }
+        if (in_array('size', $presentFields, true) && filled($row['size'] ?? null)) {
+            $parts[] = $this->slugToken((string) $row['size']);
+        }
+
+        return implode('-', $parts);
+    }
+
+    private function slugToken(string $value): string
+    {
+        $token = Str::slug($value, '-', 'fa');
+
+        return $token !== '' ? $token : (preg_replace('/\s+/u', '-', trim($value)) ?: 'x');
     }
 
     /**
@@ -327,6 +500,12 @@ final class ProductExcelImportService
                 continue;
             }
             $options[$key] = (string) $row[$field];
+            if ($key === 'color') {
+                $options['رنگ'] = (string) $row[$field];
+            }
+            if ($key === 'size') {
+                $options['سایز'] = (string) $row[$field];
+            }
         }
 
         return $options;
