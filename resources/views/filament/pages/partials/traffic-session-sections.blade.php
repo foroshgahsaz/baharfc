@@ -32,7 +32,7 @@
                 @forelse ($data['sessionsBySource'] as $row)
                     <tr class="border-t border-gray-100 dark:border-gray-800">
                         <td class="py-2">{{ $row->source->label() }}</td>
-                        <td class="py-2 text-left font-mono text-xs">{{ number_format($row->sessions) }}</td>
+                        <td class="py-2 text-left font-mono text-xs">{{ number_format($row->session_count) }}</td>
                     </tr>
                 @empty
                     <tr><td class="py-4 text-center text-gray-400" colspan="2">داده‌ای نیست.</td></tr>
@@ -48,7 +48,7 @@
                 @forelse ($data['topReferrers'] as $row)
                     <tr class="border-t border-gray-100 dark:border-gray-800">
                         <td class="py-2 break-all pe-2" dir="ltr">{{ $row->referrer_host }}</td>
-                        <td class="py-2 text-left font-mono text-xs whitespace-nowrap">{{ number_format($row->sessions) }}</td>
+                        <td class="py-2 text-left font-mono text-xs whitespace-nowrap">{{ number_format($row->session_count) }}</td>
                     </tr>
                 @empty
                     <tr><td class="py-4 text-center text-gray-400" colspan="2">ارجاع خارجی ثبت نشده.</td></tr>
@@ -64,7 +64,7 @@
                 @forelse ($data['sessionsByDevice'] as $row)
                     <tr class="border-t border-gray-100 dark:border-gray-800">
                         <td class="py-2">{{ $sessionAnalytics?->deviceLabel($row->device_type) ?? $row->device_type }}</td>
-                        <td class="py-2 text-left font-mono text-xs">{{ number_format($row->sessions) }}</td>
+                        <td class="py-2 text-left font-mono text-xs">{{ number_format($row->session_count) }}</td>
                     </tr>
                 @empty
                     <tr><td class="py-4 text-center text-gray-400" colspan="2">—</td></tr>
@@ -76,7 +76,7 @@
 
 @include('filament.pages.partials.traffic-top-table', [
     'title' => 'صفحات ورود (Landing)',
-    'rows' => $data['topLandingPaths']->map(fn ($r) => (object) ['label' => $r->landing_path, 'total_views' => $r->sessions]),
+    'rows' => $data['topLandingPaths']->map(fn ($r) => (object) ['label' => $r->landing_path, 'total_views' => $r->session_count]),
 ])
 
 <div class="mt-8 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">

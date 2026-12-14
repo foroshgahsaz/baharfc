@@ -60,13 +60,15 @@ final class TrafficSessionAnalyticsService
     public function sessionsBySource(CarbonInterface $from, CarbonInterface $to): Collection
     {
         return TrafficSession::query()
-            ->selectRaw('source, COUNT(*) as sessions')
+            ->selectRaw('source, COUNT(*) as session_count')
             ->whereBetween('started_at', [$from, $to])
             ->groupBy('source')
-            ->orderByDesc('sessions')
+            ->orderByDesc('session_count')
             ->get()
             ->map(function ($row) {
-                $row->source = TrafficReferrerSource::from((string) $row->source);
+                $rawSource = (string) ($row->getAttributes()['source'] ?? '');
+                $row->source = TrafficReferrerSource::tryFrom($rawSource)
+                    ?? TrafficReferrerSource::Direct;
 
                 return $row;
             });
@@ -78,7 +80,7 @@ final class TrafficSessionAnalyticsService
     public function topReferrerHosts(CarbonInterface $from, CarbonInterface $to, int $limit = 12): Collection
     {
         return TrafficSession::query()
-            ->selectRaw('referrer_host, COUNT(*) as sessions')
+            ->selectRaw('referrer_host, COUNT(*) as session_count')
             ->whereBetween('started_at', [$from, $to])
             ->whereNotNull('referrer_host')
             ->whereNotIn('source', [
@@ -86,7 +88,7 @@ final class TrafficSessionAnalyticsService
                 TrafficReferrerSource::Internal->value,
             ])
             ->groupBy('referrer_host')
-            ->orderByDesc('sessions')
+            ->orderByDesc('session_count')
             ->limit($limit)
             ->get();
     }
@@ -97,10 +99,10 @@ final class TrafficSessionAnalyticsService
     public function topLandingPaths(CarbonInterface $from, CarbonInterface $to, int $limit = 10): Collection
     {
         return TrafficSession::query()
-            ->selectRaw('landing_path, COUNT(*) as sessions')
+            ->selectRaw('landing_path, COUNT(*) as session_count')
             ->whereBetween('started_at', [$from, $to])
             ->groupBy('landing_path')
-            ->orderByDesc('sessions')
+            ->orderByDesc('session_count')
             ->limit($limit)
             ->get();
     }
@@ -124,10 +126,10 @@ final class TrafficSessionAnalyticsService
     public function sessionsByDevice(CarbonInterface $from, CarbonInterface $to): Collection
     {
         return TrafficSession::query()
-            ->selectRaw('device_type, COUNT(*) as sessions')
+            ->selectRaw('device_type, COUNT(*) as session_count')
             ->whereBetween('started_at', [$from, $to])
             ->groupBy('device_type')
-            ->orderByDesc('sessions')
+            ->orderByDesc('session_count')
             ->get();
     }
 

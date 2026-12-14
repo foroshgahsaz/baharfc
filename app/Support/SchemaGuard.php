@@ -46,4 +46,9 @@ class SchemaGuard
             return $default;
         }
     }
+
+    public static function hasTrafficSessionTables(): bool
+    {
+        return self::hasTable('traffic_sessions') && self::hasTable('traffic_session_hits');
+    }
 }

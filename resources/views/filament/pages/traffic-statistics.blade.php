@@ -22,11 +22,12 @@
         @endif
     </p>
 
-    @unless ($data['sessionsEnabled'])
+    @if (filled($data['sessionAnalyticsError'] ?? null))
         <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
-            برای آمار پیشرفته نشست‌ها روی سرور <code class="text-xs">php artisan migrate --force</code> را اجرا کنید.
+            {{ $data['sessionAnalyticsError'] }}
+            <span class="mt-1 block text-xs">دستور: <code>php artisan migrate --force</code></span>
         </div>
-    @endunless
+    @endif
 
     <div class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TrafficReferrerSource;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -36,8 +37,21 @@ class TrafficSession extends Model
         return [
             'started_at' => 'datetime',
             'last_activity_at' => 'datetime',
-            'source' => TrafficReferrerSource::class,
         ];
+    }
+
+    /**
+     * @return Attribute<TrafficReferrerSource, TrafficReferrerSource|string>
+     */
+    protected function source(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value) => TrafficReferrerSource::tryFrom((string) $value)
+                ?? TrafficReferrerSource::Direct,
+            set: fn (TrafficReferrerSource|string $value) => $value instanceof TrafficReferrerSource
+                ? $value->value
+                : $value,
+        );
     }
 
     public function user(): BelongsTo
