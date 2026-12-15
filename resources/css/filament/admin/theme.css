@@ -43,3 +43,19 @@ body.fi-body {
 .fi-sidebar.fi-sidebar-open {
     scrollbar-gutter: auto;
 }
+
+/* سایدبار جمع‌شده: فقط آیکون + تولتیپ */
+.fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav-groups {
+    align-items: center;
+}
+
+.fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn,
+.fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-btn {
+    justify-content: center;
+}
+
+.fi-topbar-collapse-sidebar-btn-ctn {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
