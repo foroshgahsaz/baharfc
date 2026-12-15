@@ -24,6 +24,13 @@ return [
         ['label' => 'تاپ آستین کوتاه', 'slug' => 'women', 'image' => 'images/lebasino/categories/cat-10.jpg'],
     ],
 
+    'otp' => [
+        'length' => (int) env('SHOP_OTP_LENGTH', 5),
+        'expires_in_seconds' => (int) env('SHOP_OTP_EXPIRES', 120),
+        'resend_cooldown_seconds' => (int) env('SHOP_OTP_RESEND_COOLDOWN', 60),
+        'max_attempts' => (int) env('SHOP_OTP_MAX_ATTEMPTS', 5),
+    ],
+
     'traffic' => [
         'enabled' => env('SHOP_TRAFFIC_STATS', true),
         'session_cookie' => 'bahar_tr_visit',
