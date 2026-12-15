@@ -36,7 +36,7 @@
             <p class="font-medium text-gray-900 dark:text-white">ویرایش پیامک و پترن‌ها</p>
             <p class="mt-2">
                 کلید API، خط ارسال، کد پترن OTP، پترن پرداخت موفق و ارسال سفارش را در
-                <a href="{{ $shopSettingsUrl }}" class="text-primary-600 underline dark:text-primary-400">تنظیمات سایت → بخش تنظیمات پیامک</a>
+                <a href="{{ $smsSettingsUrl }}" class="text-primary-600 underline dark:text-primary-400">تنظیمات پیامک</a>
                 مدیریت کنید.
             </p>
         </div>
