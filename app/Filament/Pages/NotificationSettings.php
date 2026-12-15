@@ -40,7 +40,7 @@ class NotificationSettings extends Page
             'smsOtpEnabled' => $sms->otpEnabled,
             'smsOrderPaidEnabled' => $sms->orderPaidEnabled,
             'smsOrderShippedEnabled' => $sms->orderShippedEnabled,
-            'shopSettingsUrl' => ShopSettings::getUrl(),
+            'smsSettingsUrl' => SmsSettings::getUrl(),
             'mailMailer' => config('mail.default'),
             'mailFrom' => config('mail.from.address'),
         ];

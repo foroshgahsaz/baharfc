@@ -12,7 +12,6 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -22,7 +21,6 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
@@ -66,14 +64,7 @@ class ShopSettings extends Page implements HasSchemas
             }
         }
 
-        unset($data['sms_ippanel_api_key']);
-
         $this->form->fill($data);
-    }
-
-    protected static function smsSettingsReady(): bool
-    {
-        return SchemaGuard::hasColumn('shop_settings', 'sms_driver');
     }
 
     protected static function contactFormSettingsReady(): bool
@@ -237,76 +228,6 @@ class ShopSettings extends Page implements HasSchemas
                     ->rows(3)
                     ->columnSpanFull()
                     ->helperText('وقتی حالت تعمیر روشن است، مشتریان این متن را می‌بینند؛ کاربران ادمین همچنان به فروشگاه دسترسی دارند.'),
-                Section::make('تنظیمات پیامک (IPPanel)')
-                    ->description('ورود با OTP، تأیید پرداخت سفارش و اعلان ارسال. پترن‌ها باید در پنل IPPanel تأیید شده باشند (docs.ippanel.com). اگر پترن خالی باشد، متن ساده (webservice) ارسال می‌شود.')
-                    ->icon(Heroicon::OutlinedChatBubbleLeftRight)
-                    ->columns(2)
-                    ->visible(fn (): bool => static::smsSettingsReady())
-                    ->columnSpanFull()
-                    ->schema([
-                        Select::make('sms_driver')
-                            ->label('درایور پیامک')
-                            ->options([
-                                '' => 'پیش‌فرض سرور (.env)',
-                                'log' => 'فقط لاگ (تست)',
-                                'ippanel' => 'IPPanel (واقعی)',
-                            ])
-                            ->native(false),
-                        TextInput::make('sms_ippanel_from_number')
-                            ->label('شماره خط ارسال')
-                            ->placeholder('+983000xxxx')
-                            ->maxLength(30),
-                        TextInput::make('sms_ippanel_api_key')
-                            ->label('کلید API')
-                            ->password()
-                            ->revealable()
-                            ->dehydrated(fn (?string $state): bool => filled($state))
-                            ->helperText('برای تغییر ندادن کلید فعلی، این فیلد را خالی بگذارید.'),
-                        TextInput::make('sms_ippanel_base_url')
-                            ->label('آدرس API (اختیاری)')
-                            ->placeholder('https://edge.ippanel.com/v1/api')
-                            ->maxLength(255)
-                            ->columnSpanFull(),
-                        Toggle::make('sms_otp_enabled')
-                            ->label('ارسال OTP ورود مشتری')
-                            ->default(true)
-                            ->columnSpanFull(),
-                        TextInput::make('sms_otp_pattern_code')
-                            ->label('کد پترن OTP')
-                            ->maxLength(80),
-                        TextInput::make('sms_otp_pattern_param')
-                            ->label('نام متغیر پترن OTP')
-                            ->default('code')
-                            ->maxLength(40)
-                            ->helperText('مثال: code یا verification-code مطابق پنل IPPanel'),
-                        Toggle::make('sms_order_paid_enabled')
-                            ->label('پیامک پرداخت موفق سفارش')
-                            ->default(true)
-                            ->columnSpanFull(),
-                        TextInput::make('sms_order_paid_pattern_code')
-                            ->label('کد پترن پرداخت موفق')
-                            ->maxLength(80),
-                        TextInput::make('sms_order_paid_param_order')
-                            ->label('نام متغیر شماره سفارش در پترن')
-                            ->default('order_number')
-                            ->maxLength(40),
-                        TextInput::make('sms_order_paid_param_amount')
-                            ->label('نام متغیر مبلغ در پترن')
-                            ->default('amount')
-                            ->maxLength(40),
-                        Toggle::make('sms_order_shipped_enabled')
-                            ->label('پیامک ارسال سفارش')
-                            ->default(true)
-                            ->columnSpanFull(),
-                        TextInput::make('sms_order_shipped_pattern_code')
-                            ->label('کد پترن ارسال سفارش')
-                            ->maxLength(80),
-                        TextInput::make('sms_order_shipped_param_order')
-                            ->label('نام متغیر شماره سفارش (ارسال)')
-                            ->default('order_number')
-                            ->maxLength(40)
-                            ->columnSpanFull(),
-                    ]),
             ]);
     }
 
@@ -336,9 +257,6 @@ class ShopSettings extends Page implements HasSchemas
                 }
             }
 
-            if (($state['sms_driver'] ?? '') === '') {
-                $state['sms_driver'] = null;
-            }
             $setting = ShopSetting::current();
             if (! $setting->exists) {
                 $setting = new ShopSetting;

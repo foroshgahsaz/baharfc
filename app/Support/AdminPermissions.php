@@ -103,6 +103,7 @@ final class AdminPermissions
             ],
             'تنظیمات' => [
                 'settings.shop' => 'تنظیمات عمومی فروشگاه',
+                'settings.sms' => 'تنظیمات پیامک',
                 'settings.notifications' => 'تنظیمات اعلان‌ها',
                 'payment_gateways.view' => 'مشاهده درگاه پرداخت',
                 'payment_gateways.update' => 'تنظیم درگاه پرداخت',
