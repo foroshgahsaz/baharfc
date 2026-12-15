@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\SmsSender;
+use App\Exceptions\SmsDeliveryException;
 use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -50,10 +51,21 @@ class OtpService
 
         Cache::put($cooldownKey, true, $cooldown);
 
-        $this->sms->send(
-            $phone,
-            "کد ورود فروشگاه: {$code}\nاین کد ".(int) ($expires / 60).' دقیقه اعتبار دارد.',
-        );
+        $siteName = (string) config('app.name', 'فروشگاه');
+
+        try {
+            $this->sms->send(
+                $phone,
+                "کد ورود {$siteName}: {$code}\nاین کد ".max(1, (int) ceil($expires / 60)).' دقیقه اعتبار دارد.',
+            );
+        } catch (SmsDeliveryException $exception) {
+            Cache::forget($cooldownKey);
+            Cache::forget($this->cacheKey($phone));
+
+            throw ValidationException::withMessages([
+                'phone' => $exception->getMessage(),
+            ]);
+        }
 
         return $phone;
     }

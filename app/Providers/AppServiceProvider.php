@@ -6,6 +6,7 @@ use App\Contracts\SmsSender;
 use App\Models\Order;
 use App\Observers\OrderObserver;
 use App\Services\CartService;
+use App\Services\IppanelSmsSender;
 use App\Services\LogSmsSender;
 use App\Services\Payment\PaymentConfiguration;
 use App\Support\AdminBar\AdminBarBuilder;
@@ -33,7 +34,13 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(SmsSender::class, LogSmsSender::class);
+        $this->app->singleton(SmsSender::class, function ($app): SmsSender {
+            if (config('sms.driver') === 'ippanel' && filled(config('ippanel.api_key'))) {
+                return $app->make(IppanelSmsSender::class);
+            }
+
+            return $app->make(LogSmsSender::class);
+        });
         $this->app->singleton(PaymentConfiguration::class);
     }
 

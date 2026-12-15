@@ -22,4 +22,18 @@ class PhoneNumber
 
         return $digits;
     }
+
+    /**
+     * شماره E.164 برای IPPanel (مثال: ‎+989121234567).
+     */
+    public static function toInternational(string $normalizedDomestic): ?string
+    {
+        $domestic = self::normalize($normalizedDomestic) ?? (preg_match('/^09\d{9}$/', $normalizedDomestic) ? $normalizedDomestic : null);
+
+        if ($domestic === null) {
+            return null;
+        }
+
+        return '+98'.substr($domestic, 1);
+    }
 }
