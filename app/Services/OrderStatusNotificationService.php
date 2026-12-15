@@ -2,17 +2,19 @@
 
 namespace App\Services;
 
-use App\Contracts\SmsSender;
 use App\Enums\OrderStatus;
+use App\Exceptions\SmsDeliveryException;
 use App\Mail\OrderPaid;
 use App\Mail\OrderShipped;
 use App\Models\Order;
+use App\Services\Sms\TransactionalSms;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class OrderStatusNotificationService
 {
     public function __construct(
-        private readonly SmsSender $sms,
+        private readonly TransactionalSms $transactionalSms,
     ) {}
 
     public function notifyIfNeeded(Order $order, ?OrderStatus $previous): void
@@ -30,10 +32,14 @@ class OrderStatusNotificationService
 
     public function notifyPaid(Order $order): void
     {
-        $this->sms->send(
-            $order->recipient_phone,
-            "فروشگاه بهار: سفارش {$order->number} با موفقیت پرداخت شد. مبلغ ".number_format($order->total).' تومان.',
-        );
+        try {
+            $this->transactionalSms->notifyOrderPaid($order);
+        } catch (SmsDeliveryException $exception) {
+            Log::warning('Order paid SMS failed', [
+                'order_id' => $order->id,
+                'message' => $exception->getMessage(),
+            ]);
+        }
 
         $email = $order->user?->email;
         if (filled($email)) {
@@ -43,10 +49,14 @@ class OrderStatusNotificationService
 
     public function notifyShipped(Order $order): void
     {
-        $this->sms->send(
-            $order->recipient_phone,
-            "فروشگاه بهار: سفارش {$order->number} ارسال شد. از خرید شما سپاسگزاریم.",
-        );
+        try {
+            $this->transactionalSms->notifyOrderShipped($order);
+        } catch (SmsDeliveryException $exception) {
+            Log::warning('Order shipped SMS failed', [
+                'order_id' => $order->id,
+                'message' => $exception->getMessage(),
+            ]);
+        }
 
         $email = $order->user?->email;
         if (filled($email)) {

@@ -14,4 +14,13 @@ class LogSmsSender implements SmsSender
             'message' => $message,
         ]);
     }
+
+    public function sendPattern(string $phone, string $patternCode, array $parameters): void
+    {
+        Log::channel('single')->info('SMS Pattern', [
+            'phone' => $phone,
+            'pattern' => $patternCode,
+            'parameters' => $parameters,
+        ]);
+    }
 }

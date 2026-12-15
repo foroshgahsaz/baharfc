@@ -18,6 +18,7 @@ use App\Support\PublicUploadStorage;
 use App\Support\ShopAppearance;
 use App\Support\ShopMenu;
 use App\Support\ShopMobileNav;
+use App\Support\ShopSmsConfig;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SmsSender::class, function ($app): SmsSender {
-            if (config('sms.driver') === 'ippanel' && filled(config('ippanel.api_key'))) {
+            if (ShopSmsConfig::resolve()->usesIppanel()) {
                 return $app->make(IppanelSmsSender::class);
             }
 

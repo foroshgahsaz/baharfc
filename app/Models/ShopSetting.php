@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ShopSmsConfig;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -44,6 +45,20 @@ class ShopSetting extends Model
         'mobile_search_promo_title',
         'mobile_search_promo_cta',
         'mobile_search_promo_url',
+        'sms_driver',
+        'sms_ippanel_api_key',
+        'sms_ippanel_from_number',
+        'sms_ippanel_base_url',
+        'sms_otp_enabled',
+        'sms_otp_pattern_code',
+        'sms_otp_pattern_param',
+        'sms_order_paid_enabled',
+        'sms_order_paid_pattern_code',
+        'sms_order_paid_param_order',
+        'sms_order_paid_param_amount',
+        'sms_order_shipped_enabled',
+        'sms_order_shipped_pattern_code',
+        'sms_order_shipped_param_order',
     ];
 
     protected function casts(): array
@@ -63,6 +78,10 @@ class ShopSetting extends Model
             'mobile_search_show_categories' => 'boolean',
             'mobile_search_category_limit' => 'integer',
             'mobile_search_promo_enabled' => 'boolean',
+            'sms_ippanel_api_key' => 'encrypted',
+            'sms_otp_enabled' => 'boolean',
+            'sms_order_paid_enabled' => 'boolean',
+            'sms_order_shipped_enabled' => 'boolean',
         ];
     }
 
@@ -83,6 +102,7 @@ class ShopSetting extends Model
     {
         Cache::forget('shop_settings.singleton');
         Cache::forget('shop_settings.id');
+        ShopSmsConfig::forget();
     }
 
     public function logoUrl(): ?string
