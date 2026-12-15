@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Concerns\ChecksAdminPageAccess;
+use App\Support\ShopSmsConfig;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -31,8 +32,15 @@ class NotificationSettings extends Page
 
     public function getViewData(): array
     {
+        $sms = ShopSmsConfig::resolve();
+
         return [
-            'smsDriver' => config('shop.sms.driver'),
+            'smsDriver' => $sms->driver,
+            'smsUsesIppanel' => $sms->usesIppanel(),
+            'smsOtpEnabled' => $sms->otpEnabled,
+            'smsOrderPaidEnabled' => $sms->orderPaidEnabled,
+            'smsOrderShippedEnabled' => $sms->orderShippedEnabled,
+            'shopSettingsUrl' => ShopSettings::getUrl(),
             'mailMailer' => config('mail.default'),
             'mailFrom' => config('mail.from.address'),
         ];
