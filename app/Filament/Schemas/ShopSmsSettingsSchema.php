@@ -63,7 +63,7 @@ final class ShopSmsSettingsSchema
                             ->label('شماره خط ارسال (سرشماره)')
                             ->placeholder('+983000505')
                             ->maxLength(30)
-                            ->helperText('دقیقاً همان خط فعال در IPPanel، با پیش‌شماره +98 (مثال: +983000505). بدون 0 اول یا فاصله.'),
+                            ->helperText('از «دریافت خطوط مجاز IPPanel» در همین صفحه استفاده کنید. مثال مستندات +983000505 فقط نمونه است؛ خط واقعی شما ممکن است +981000… باشد.'),
                         TextInput::make('sms_ippanel_api_key')
                             ->label('کلید API')
                             ->password()
@@ -72,7 +72,8 @@ final class ShopSmsSettingsSchema
                             ->helperText('برای تغییر ندادن کلید فعلی، این فیلد را خالی بگذارید.'),
                         TextInput::make('sms_ippanel_base_url')
                             ->label('آدرس API (اختیاری)')
-                            ->placeholder('https://edge.ippanel.com/v1/api')
+                            ->placeholder('https://edge.ippanel.com/v1')
+                            ->helperText('هر دو فرم `…/v1` یا `…/v1/api` پذیرفته می‌شود؛ معادل نمونهٔ curl: edge.ippanel.com/v1/api/send')
                             ->maxLength(255)
                             ->columnSpanFull(),
                     ]),
@@ -92,7 +93,7 @@ final class ShopSmsSettingsSchema
                             ->label('نام متغیر در پترن')
                             ->default('code')
                             ->maxLength(40)
-                            ->helperText('مثال: code — مطابق IPPanel'),
+                            ->helperText('دقیقاً همان نام متغیر در پترن IPPanel (حساس به حروف؛ مثلاً CODE یا code). در params نمونهٔ curl مقدار واقعی OTP می‌آید نه «integer».'),
                     ]),
                 Section::make('سفارش — پرداخت موفق')
                     ->icon(Heroicon::OutlinedCreditCard)

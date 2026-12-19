@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\ShopSetting;
+use App\Services\Ippanel\IppanelEdgeClient;
 use Ippanel\Client;
 
 final class ShopSmsConfig
@@ -107,7 +108,10 @@ final class ShopSmsConfig
 
     public function makeClient(): Client
     {
-        return new Client((string) $this->apiKey, $this->baseUrl);
+        return new Client(
+            (string) $this->apiKey,
+            IppanelEdgeClient::normalizeBaseUrl($this->baseUrl),
+        );
     }
 
     private static function optionalEnvString(string $key): ?string

@@ -5,7 +5,10 @@ namespace App\Filament\Pages;
 use App\Filament\Concerns\ChecksAdminPageAccess;
 use App\Filament\Schemas\ShopSmsSettingsSchema;
 use App\Models\ShopSetting;
+use App\Services\Ippanel\IppanelEdgeClient;
+use App\Support\PhoneNumber;
 use App\Support\SchemaGuard;
+use App\Support\ShopSmsConfig;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -55,6 +58,63 @@ class SmsSettings extends Page implements HasSchemas
      * @var array<string, mixed>|null
      */
     public ?array $data = [];
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('fetchIppanelLines')
+                ->label('دریافت خطوط مجاز IPPanel')
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->action(function (IppanelEdgeClient $edge): void {
+                    ShopSmsConfig::forget();
+
+                    $config = ShopSmsConfig::resolve();
+
+                    if (! filled($config->apiKey)) {
+                        Notification::make()
+                            ->title('کلید API تنظیم نشده')
+                            ->body('کلید API را در همین فرم یا در .env (IPPANEL_API_KEY) وارد کنید.')
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    $lines = $edge->listAuthorizedLines($config, useCache: false);
+
+                    if ($lines === []) {
+                        Notification::make()
+                            ->title('خطی دریافت نشد')
+                            ->body('کلید API، آدرس API، یا دسترسی حساب را در IPPanel بررسی کنید (Developers > Access Keys).')
+                            ->warning()
+                            ->send();
+
+                        return;
+                    }
+
+                    $configured = PhoneNumber::normalizeIppanelLine((string) ($this->data['sms_ippanel_from_number'] ?? ''));
+                    $body = implode("\n", $lines);
+
+                    if ($configured !== null && ! in_array($configured, $lines, true)) {
+                        Notification::make()
+                            ->title('خطوط مجاز (خط فعلی شما در لیست نیست)')
+                            ->body($body."\n\nخط ذخیره‌شده: ".$configured)
+                            ->warning()
+                            ->persistent()
+                            ->send();
+
+                        return;
+                    }
+
+                    Notification::make()
+                        ->title('خطوط مجاز IPPanel')
+                        ->body($body)
+                        ->success()
+                        ->persistent()
+                        ->send();
+                }),
+        ];
+    }
 
     public function mount(): void
     {
