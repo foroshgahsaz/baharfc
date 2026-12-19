@@ -20,4 +20,14 @@ class PhoneNumberTest extends TestCase
         $this->assertSame('+989121234567', PhoneNumber::toInternational('09121234567'));
         $this->assertSame('+989121234567', PhoneNumber::toInternational('+989121234567'));
     }
+
+    public function test_normalize_ippanel_line(): void
+    {
+        $this->assertSame('+983000505', PhoneNumber::normalizeIppanelLine('+983000505'));
+        $this->assertSame('+983000505', PhoneNumber::normalizeIppanelLine('983000505'));
+        $this->assertSame('+983000505', PhoneNumber::normalizeIppanelLine('3000505'));
+        $this->assertSame('+983000505', PhoneNumber::normalizeIppanelLine('03000505'));
+        $this->assertSame('+98BANK', PhoneNumber::normalizeIppanelLine('+98BANK'));
+        $this->assertNull(PhoneNumber::normalizeIppanelLine('abc'));
+    }
 }
