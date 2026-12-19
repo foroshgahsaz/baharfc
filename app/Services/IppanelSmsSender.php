@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Contracts\SmsSender;
 use App\Exceptions\SmsDeliveryException;
+use App\Services\Ippanel\IppanelEdgeClient;
 use App\Support\IppanelApiError;
 use App\Support\PhoneNumber;
 use App\Support\ShopSmsConfig;
@@ -13,6 +14,9 @@ use Ippanel\Responses\SendResponse;
 
 class IppanelSmsSender implements SmsSender
 {
+    public function __construct(
+        private readonly IppanelEdgeClient $edge,
+    ) {}
     public function send(string $phone, string $message): void
     {
         $this->dispatch(fn ($client, $from, $recipient) => $client->sendWebservice($message, $from, [$recipient]), $phone, 'webservice');
@@ -71,17 +75,22 @@ class IppanelSmsSender implements SmsSender
             ], $context));
 
             throw new SmsDeliveryException(
-                IppanelApiError::userMessage($apiError, 'ارسال پیامک با خطا مواجه شد. لطفاً تنظیمات IPPanel را بررسی کنید.'),
+                IppanelApiError::userMessage(
+                    $apiError,
+                    'ارسال پیامک با خطا مواجه شد. لطفاً تنظیمات IPPanel را بررسی کنید.',
+                    $from,
+                    $this->allowedLinesForSenderError($config, $apiError),
+                ),
             );
         }
 
-        $this->ensureSuccessful($response, $from, $mode, $context);
+        $this->ensureSuccessful($response, $config, $from, $mode, $context);
     }
 
     /**
      * @param  array<string, mixed>  $context
      */
-    private function ensureSuccessful(SendResponse $response, string $from, string $mode, array $context = []): void
+    private function ensureSuccessful(SendResponse $response, ShopSmsConfig $config, string $from, string $mode, array $context = []): void
     {
         if ($response->isSuccessful()) {
             return;
@@ -101,7 +110,26 @@ class IppanelSmsSender implements SmsSender
         ], $context));
 
         throw new SmsDeliveryException(
-            IppanelApiError::userMessage($apiError, 'ارسال پیامک توسط سرویس‌دهنده رد شد.'),
+            IppanelApiError::userMessage(
+                $apiError,
+                'ارسال پیامک توسط سرویس‌دهنده رد شد.',
+                $from,
+                $this->allowedLinesForSenderError($config, $apiError),
+            ),
         );
+    }
+
+    /**
+     * @param  array{message: ?string, message_code: ?string, errors: array<string, mixed>}  $apiError
+     * @return list<string>
+     */
+    private function allowedLinesForSenderError(ShopSmsConfig $config, array $apiError): array
+    {
+        $message = (string) ($apiError['message'] ?? '');
+        if (! IppanelApiError::mentionsSenderNumber($message)) {
+            return [];
+        }
+
+        return $this->edge->listAuthorizedLines($config);
     }
 }

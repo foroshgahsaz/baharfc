@@ -38,15 +38,40 @@ final class IppanelApiError
     /**
      * @param  array{message: ?string, message_code: ?string, errors: array<string, mixed>}  $apiError
      */
-    public static function userMessage(array $apiError, string $fallback): string
-    {
+    /**
+     * @param  list<string>  $allowedLines
+     */
+    public static function userMessage(
+        array $apiError,
+        string $fallback,
+        ?string $configuredFrom = null,
+        array $allowedLines = [],
+    ): string {
         $message = trim((string) ($apiError['message'] ?? ''));
         if ($message === '') {
             return $fallback;
         }
 
         if (self::mentionsSenderNumber($message)) {
-            return 'خط ارسال (سرشماره) در IPPanel معتبر نیست یا به حساب شما تعلق ندارد. در «تنظیمات پیامک» آن را دقیقاً مثل پنل وارد کنید؛ مثال: ‎+983000505';
+            $parts = [
+                'خط ارسال (from_number) با حساب IPPanel شما هم‌خوانی ندارد.',
+            ];
+
+            if (filled($configuredFrom)) {
+                $parts[] = 'مقدار ارسالی از سایت: '.$configuredFrom.'.';
+            }
+
+            if ($allowedLines !== []) {
+                $parts[] = 'خطوط مجاز این API: '.implode('، ', $allowedLines).'.';
+            } else {
+                $parts[] = 'در تنظیمات پیامک دکمه «دریافت خطوط مجاز IPPanel» را بزنید یا در پنل IPPanel خط فعال را کپی کنید (+98…).';
+            }
+
+            if ($message !== '') {
+                $parts[] = 'پیام IPPanel: '.$message;
+            }
+
+            return implode(' ', $parts);
         }
 
         if (str_contains($message, 'پترن') || str_contains($message, 'pattern')) {
@@ -56,7 +81,7 @@ final class IppanelApiError
         return $message;
     }
 
-    private static function mentionsSenderNumber(string $message): bool
+    public static function mentionsSenderNumber(string $message): bool
     {
         return str_contains($message, 'سرشماره')
             || str_contains($message, 'سر شماره')
