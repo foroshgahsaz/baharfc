@@ -60,9 +60,10 @@ final class ShopSmsSettingsSchema
                             ])
                             ->native(false),
                         TextInput::make('sms_ippanel_from_number')
-                            ->label('شماره خط ارسال')
-                            ->placeholder('+983000xxxx')
-                            ->maxLength(30),
+                            ->label('شماره خط ارسال (سرشماره)')
+                            ->placeholder('+983000505')
+                            ->maxLength(30)
+                            ->helperText('دقیقاً همان خط فعال در IPPanel، با پیش‌شماره +98 (مثال: +983000505). بدون 0 اول یا فاصله.'),
                         TextInput::make('sms_ippanel_api_key')
                             ->label('کلید API')
                             ->password()

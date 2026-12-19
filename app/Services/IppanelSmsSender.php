@@ -4,18 +4,18 @@ namespace App\Services;
 
 use App\Contracts\SmsSender;
 use App\Exceptions\SmsDeliveryException;
+use App\Support\IppanelApiError;
 use App\Support\PhoneNumber;
 use App\Support\ShopSmsConfig;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Facades\Log;
-use Ippanel\Client;
 use Ippanel\Responses\SendResponse;
 
 class IppanelSmsSender implements SmsSender
 {
     public function send(string $phone, string $message): void
     {
-        $this->dispatch(fn ($client, $from, $recipient) => $client->sendWebservice($message, $from, [$recipient]), $phone);
+        $this->dispatch(fn ($client, $from, $recipient) => $client->sendWebservice($message, $from, [$recipient]), $phone, 'webservice');
     }
 
     public function sendPattern(string $phone, string $patternCode, array $parameters): void
@@ -28,13 +28,16 @@ class IppanelSmsSender implements SmsSender
         $this->dispatch(
             fn ($client, $from, $recipient) => $client->sendPattern($patternCode, $from, $recipient, $mapped),
             $phone,
+            'pattern',
+            ['pattern' => $patternCode],
         );
     }
 
     /**
-     * @param  callable(Client, string, string): SendResponse  $sender
+     * @param  callable(\Ippanel\Client, string, string): \Ippanel\Responses\SendResponse  $sender
+     * @param  array<string, mixed>  $context
      */
-    private function dispatch(callable $sender, string $phone): void
+    private function dispatch(callable $sender, string $phone, string $mode, array $context = []): void
     {
         $recipient = PhoneNumber::toInternational($phone);
 
@@ -43,37 +46,62 @@ class IppanelSmsSender implements SmsSender
         }
 
         $config = ShopSmsConfig::resolve();
-        $from = $config->fromNumber;
+        $from = PhoneNumber::normalizeIppanelLine($config->fromNumber);
 
-        if ($from === '') {
-            throw new SmsDeliveryException('شماره خط ارسال در تنظیمات پیامک تنظیم نشده است.');
+        if ($from === null) {
+            throw new SmsDeliveryException(
+                'خط ارسال در تنظیمات پیامک نامعتبر است. فرمت صحیح E.164 است، مثال: +983000505 (همان سرشمارهٔ فعال در IPPanel).',
+            );
         }
 
         try {
             $response = $sender($config->makeClient(), $from, $recipient);
         } catch (GuzzleException $exception) {
-            Log::error('IPPanel SMS HTTP error', [
-                'phone' => $phone,
-                'exception' => $exception->getMessage(),
-            ]);
+            $apiError = IppanelApiError::fromThrowable($exception);
 
-            throw new SmsDeliveryException('ارسال پیامک با خطا مواجه شد. لطفاً بعداً تلاش کنید.');
+            Log::error('IPPanel SMS HTTP error', array_merge([
+                'phone' => $phone,
+                'mode' => $mode,
+                'from_number' => $from,
+                'recipient' => $recipient,
+                'exception' => $exception->getMessage(),
+                'ippanel_message' => $apiError['message'],
+                'ippanel_code' => $apiError['message_code'],
+                'ippanel_errors' => $apiError['errors'],
+            ], $context));
+
+            throw new SmsDeliveryException(
+                IppanelApiError::userMessage($apiError, 'ارسال پیامک با خطا مواجه شد. لطفاً تنظیمات IPPanel را بررسی کنید.'),
+            );
         }
 
-        $this->ensureSuccessful($response);
+        $this->ensureSuccessful($response, $from, $mode, $context);
     }
 
-    private function ensureSuccessful(SendResponse $response): void
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function ensureSuccessful(SendResponse $response, string $from, string $mode, array $context = []): void
     {
         if ($response->isSuccessful()) {
             return;
         }
 
-        Log::warning('IPPanel SMS rejected', [
+        $apiError = [
             'message' => $response->getMessage(),
-            'code' => $response->getMessageCode(),
-        ]);
+            'message_code' => $response->getMessageCode(),
+            'errors' => $response->getMessageParameters(),
+        ];
 
-        throw new SmsDeliveryException('ارسال پیامک توسط سرویس‌دهنده رد شد.');
+        Log::warning('IPPanel SMS rejected', array_merge([
+            'from_number' => $from,
+            'mode' => $mode,
+            'message' => $apiError['message'],
+            'code' => $apiError['message_code'],
+        ], $context));
+
+        throw new SmsDeliveryException(
+            IppanelApiError::userMessage($apiError, 'ارسال پیامک توسط سرویس‌دهنده رد شد.'),
+        );
     }
 }
