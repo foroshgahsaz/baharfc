@@ -4,12 +4,14 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\ChecksAdminPageAccess;
 use App\Services\Admin\BackupService;
+use App\Support\Admin\BackupSchedule;
 use App\Support\PersistentBackupStorage;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use UnitEnum;
 
@@ -82,6 +84,11 @@ class Backups extends Page
         $service = app(BackupService::class);
         PersistentBackupStorage::ensureBackupsDirectory();
 
+        $cronToken = BackupSchedule::cronToken();
+        $cronUrl = $cronToken !== null
+            ? URL::route('internal.cron.backup', ['token' => $cronToken])
+            : null;
+
         return [
             'databaseBackups' => $service->list(BackupService::TYPE_DATABASE),
             'fileBackups' => $service->list(BackupService::TYPE_FILES),
@@ -89,6 +96,11 @@ class Backups extends Page
             'keep' => (int) config('backup.keep', 4),
             'retainDays' => (int) config('backup.retain_days', 2),
             'service' => $service,
+            'scheduleTime' => BackupSchedule::dailyTime(),
+            'lastAutomaticRun' => BackupSchedule::lastSuccessfulRunAt(),
+            'automaticRunStale' => BackupSchedule::isAutomaticRunStale(),
+            'cronUrlConfigured' => $cronUrl !== null,
+            'cronUrl' => $cronUrl,
         ];
     }
 

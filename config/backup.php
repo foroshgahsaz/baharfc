@@ -18,4 +18,6 @@ return [
     'root' => $root,
     'keep' => (int) env('APP_BACKUP_KEEP', 4),
     'retain_days' => (int) env('APP_BACKUP_RETAIN_DAYS', 2),
+    'schedule_time' => env('APP_BACKUP_SCHEDULE_TIME', '03:20'),
+    'cron_token' => env('APP_BACKUP_CRON_TOKEN'),
 ];
