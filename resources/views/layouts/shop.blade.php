@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'فروشگاه' }} — {{ $shopSiteName ?? config('app.name') }}</title>
+    <title>@hasSection('title')@yield('title')@else{{ $title ?? 'فروشگاه' }} — {{ $shopSiteName ?? config('app.name') }}@endif</title>
     @if (! empty($shopAccent))
         <style>:root { --lebasino-accent: {{ $shopAccent }}; }</style>
     @endif

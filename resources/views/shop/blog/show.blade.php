@@ -1,16 +1,16 @@
 @extends('layouts.shop')
 
 @push('head')
-    <link rel="canonical" href="{{ route('blog.show', $post->slug) }}">
-    <meta property="og:type" content="article">
-    <meta property="og:title" content="{{ $post->meta_title ?: $post->title }}">
-    <meta property="og:description" content="{{ $post->metaDescriptionForSeo() }}">
-    <meta property="og:url" content="{{ route('blog.show', $post->slug) }}">
-    @if ($post->featuredImageUrl())
-        <meta property="og:image" content="{{ $post->featuredImageUrl() }}">
-    @endif
-    <meta name="twitter:card" content="summary_large_image">
+    @php
+        $seo = \App\Support\SeoPresenter::for($post, [
+            'type' => 'article',
+            'url' => route('blog.show', $post->slug),
+        ]);
+    @endphp
+    <x-seo-meta :seo="$seo" />
 @endpush
+
+@section('title', ($post->meta_title ?: $post->title) . ' — ' . ($shopSiteName ?? config('app.name')))
 
 @section('content')
     <article class="fs-blog-single wrap" itemscope itemtype="https://schema.org/BlogPosting">

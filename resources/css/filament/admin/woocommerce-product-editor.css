@@ -1,0 +1,40 @@
+/* چیدمان ویرایش محصول شبیه ووکامرس / نوشتهٔ وردپرس */
+.fi-resource-products.fi-resource-create-record-page .fi-main,
+.fi-resource-products.fi-resource-edit-record-page .fi-main {
+    max-width: 1400px;
+}
+
+.wp-product-editor-grid {
+    align-items: start;
+}
+
+.wp-product-sidebar .fi-sc-section {
+    border: 1px solid color-mix(in oklab, var(--gray-950) 10%, var(--gray-200));
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 4%);
+    margin-bottom: 1rem;
+}
+
+.dark .wp-product-sidebar .fi-sc-section {
+    border-color: color-mix(in oklab, white 10%, var(--gray-800));
+    background: var(--gray-900);
+}
+
+.wp-product-sidebar .fi-sc-section-header {
+    border-bottom: 1px solid color-mix(in oklab, var(--gray-950) 8%, var(--gray-200));
+    background: #f6f7f7;
+    padding-block: 0.5rem;
+}
+
+.dark .wp-product-sidebar .fi-sc-section-header {
+    background: color-mix(in oklab, white 4%, var(--gray-900));
+    border-bottom-color: color-mix(in oklab, white 8%, var(--gray-800));
+}
+
+.wp-product-title-input input {
+    font-size: 1.35rem !important;
+    font-weight: 600;
+    line-height: 1.4;
+    padding-block: 0.65rem;
+}

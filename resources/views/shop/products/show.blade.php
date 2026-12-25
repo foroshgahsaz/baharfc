@@ -1,5 +1,7 @@
 @extends('layouts.shop')
 
+@section('title', ($product->meta_title ?: $product->name) . ' — ' . ($shopSiteName ?? config('app.name')))
+
 @php
     use App\Support\JalaliDate;
     use App\Support\ProductPagePresenter;
@@ -24,6 +26,13 @@
 @endphp
 
 @push('head')
+    @php
+        $seo = \App\Support\SeoPresenter::for($product, [
+            'type' => 'product',
+            'url' => route('products.show', $product->slug),
+        ]);
+    @endphp
+    <x-seo-meta :seo="$seo" />
     @php
         $jsonLd = [
             '@context' => 'https://schema.org',
