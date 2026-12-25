@@ -20,7 +20,10 @@ class BlogHtmlSanitizer
         $config = (new HtmlSanitizerConfig)
             ->allowSafeElements()
             ->allowRelativeLinks()
-            ->allowRelativeMedias();
+            ->allowRelativeMedias()
+            ->allowElement('span', ['class', 'style', 'data-color'])
+            ->allowElement('p', ['class', 'style'])
+            ->allowElement('img', ['src', 'alt', 'width', 'height', 'style', 'class', 'loading', 'decoding']);
 
         return (new HtmlSanitizer($config))->sanitize($html);
     }

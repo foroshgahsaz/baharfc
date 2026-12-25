@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Products\Schemas;
 use App\Enums\ProductType;
 use App\Filament\Forms\Components\MediaPicker;
 use App\Filament\Support\SeoFormSchema;
+use App\Support\Filament\ShopRichEditor;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -49,9 +50,10 @@ class ProductForm
                                             ->rows(3)
                                             ->columnSpanFull()
                                             ->live(debounce: 800),
-                                        RichEditor::make('description')
-                                            ->resizableImages()
-                                            ->label('توضیحات محصول')
+                                        ShopRichEditor::configure(
+                                            RichEditor::make('description')
+                                                ->label('توضیحات محصول'),
+                                        )
                                             ->columnSpanFull()
                                             ->live(debounce: 800),
                                     ])
