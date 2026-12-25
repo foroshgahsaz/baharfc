@@ -2,15 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Enums\HomeCarouselStyle;
-use App\Enums\HomeProductSource;
-use App\Enums\HomeSectionAnchor;
 use App\Enums\ProductType;
 use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\CartItem;
 use App\Models\Category;
-use App\Models\HomeSection;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
@@ -29,19 +25,12 @@ class FashionRetailSeeder extends Seeder
         $categories = $this->seedCategories();
         $this->seedProducts($categories, $brands);
         $this->seedBanners();
-        $this->seedHomeCarousels($categories);
 
         $this->call(FashionShopMenuSeeder::class);
     }
 
     private function clearCatalog(): void
     {
-        if (Schema::hasTable('home_section_product')) {
-            DB::table('home_section_product')->delete();
-        }
-        if (Schema::hasTable('home_sections')) {
-            HomeSection::query()->delete();
-        }
         if (Schema::hasTable('cart_items')) {
             CartItem::query()->delete();
         }
@@ -237,48 +226,6 @@ class FashionRetailSeeder extends Seeder
                 'is_active' => true,
             ]);
         }
-    }
-
-    /**
-     * @param  array<string, Category>  $categories
-     */
-    private function seedHomeCarousels(array $categories): void
-    {
-        if (! Schema::hasTable('home_sections')) {
-            return;
-        }
-
-        $womenJeans = Product::query()
-            ->whereIn('slug', ['women-jean-loope', 'women-leg-flament', 'men-linen-polo'])
-            ->pluck('id')
-            ->all();
-
-        $sectionManual = HomeSection::query()->create([
-            'title' => 'منتخب هیبا استایل',
-            'subtitle' => 'زنانه',
-            'style' => HomeCarouselStyle::Style2,
-            'source' => HomeProductSource::Manual,
-            'position_after' => HomeSectionAnchor::SpecialDeals,
-            'sort_order' => 0,
-            'is_active' => true,
-            'more_label' => 'مشاهده همه',
-        ]);
-
-        foreach (array_values($womenJeans) as $sort => $productId) {
-            $sectionManual->products()->attach($productId, ['sort_order' => $sort]);
-        }
-
-        HomeSection::query()->create([
-            'title' => 'شلوار و جین آی‌بولک',
-            'subtitle' => 'پرفروش',
-            'style' => HomeCarouselStyle::Style1,
-            'source' => HomeProductSource::Category,
-            'category_id' => $categories['jeans']->id,
-            'product_limit' => 8,
-            'position_after' => HomeSectionAnchor::SpecialDeals,
-            'sort_order' => 1,
-            'is_active' => true,
-        ]);
     }
 
     private function productDescription(string $name): string

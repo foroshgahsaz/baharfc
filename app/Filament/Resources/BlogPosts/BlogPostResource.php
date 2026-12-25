@@ -4,6 +4,7 @@ namespace App\Filament\Resources\BlogPosts;
 
 use App\Enums\BlogPostStatus;
 use App\Filament\Forms\Components\MediaPicker;
+use App\Filament\Support\SeoFormSchema;
 use App\Filament\Concerns\ChecksAdminPermissions;
 use App\Filament\Resources\BlogPosts\Pages\CreateBlogPost;
 use App\Filament\Resources\BlogPosts\Pages\EditBlogPost;
@@ -57,6 +58,7 @@ class BlogPostResource extends Resource
                     ->label('عنوان')
                     ->required()
                     ->maxLength(255)
+                    ->live(debounce: 600)
                     ->columnSpanFull(),
                 TextInput::make('slug')
                     ->label('نامک (پیوند یکتا)')
@@ -90,10 +92,12 @@ class BlogPostResource extends Resource
                 Textarea::make('excerpt')
                     ->label('خلاصه / چکیده')
                     ->rows(3)
+                    ->live(debounce: 800)
                     ->columnSpanFull(),
                 RichEditor::make('body')
                     ->label('محتوا')
                     ->required()
+                    ->live(debounce: 800)
                     ->columnSpanFull(),
                 Select::make('blogTags')
                     ->label('برچسب‌ها')
@@ -108,13 +112,7 @@ class BlogPostResource extends Resource
                     ->helperText('مدیریت برچسب‌ها مثل تاکنونومی وردپرس')
                     ->visible(fn (): bool => self::blogTagsRelationReady())
                     ->columnSpanFull(),
-                TextInput::make('meta_title')
-                    ->label('عنوان SEO'),
-                Textarea::make('meta_description')
-                    ->label('توضیح SEO')
-                    ->rows(2)
-                    ->maxLength(500)
-                    ->columnSpanFull(),
+                ...SeoFormSchema::contentSection('title', 'body', 'excerpt'),
                 Toggle::make('allow_comments')
                     ->label('امکان ثبت نظر')
                     ->default(true),

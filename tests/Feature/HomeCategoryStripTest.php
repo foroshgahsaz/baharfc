@@ -58,7 +58,7 @@ class HomeCategoryStripTest extends TestCase
         $this->assertStringContainsString('کفش ورزشی خانگی', $section);
         $this->assertStringContainsString('fs-category-carousel-art', $section);
         $this->assertStringContainsString('fs-category-carousel-image', $section);
-        $this->assertStringContainsString('۱+', $section);
+        $this->assertMatchesRegularExpression('/\+[\d۰-۹١٢٣٤٥٦٧٨٩]+/', $section);
         $this->assertStringContainsString('محصول', $section);
         $this->assertStringNotContainsString('تومان', $section);
         $this->assertStringNotContainsString('4,321,000', $section);

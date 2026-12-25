@@ -2,6 +2,7 @@
 @import '../../admin-bar.css';
 @import '../media-library.css';
 @import './shop-page-builder.css';
+@import './woocommerce-product-editor.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
