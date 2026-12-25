@@ -57,4 +57,21 @@ class PersistentBackupStorageTest extends TestCase
 
         $this->assertContains('/data/baharfc/storage/backups', $candidates);
     }
+
+    public function test_choose_backup_root_prefers_directory_with_existing_archives(): void
+    {
+        $ephemeral = sys_get_temp_dir().'/baharfc-ephemeral-'.uniqid('', true);
+        $persistent = sys_get_temp_dir().'/baharfc-persistent-'.uniqid('', true);
+
+        File::makeDirectory($ephemeral.'/database', 0777, true);
+        File::makeDirectory($persistent.'/database', 0777, true);
+        File::put($persistent.'/database/db-2026-01-01-120000.sql.gz', 'archive');
+
+        $chosen = PersistentVolume::chooseBackupRoot([$ephemeral, $persistent]);
+
+        $this->assertSame($persistent, $chosen);
+
+        File::deleteDirectory($ephemeral);
+        File::deleteDirectory($persistent);
+    }
 }

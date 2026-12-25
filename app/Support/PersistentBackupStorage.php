@@ -18,11 +18,20 @@ class PersistentBackupStorage
         }
 
         $preferred = (string) config('backup.root', '');
-        $chosen = PersistentVolume::firstWritableDirectory(
-            PersistentVolume::backupCandidates($preferred !== '' ? $preferred : null)
-        );
+        $candidates = PersistentVolume::backupCandidates($preferred !== '' ? $preferred : null);
+        $chosen = PersistentVolume::chooseBackupRoot($candidates);
 
         self::$resolvedRoot = $chosen ?: rtrim($preferred !== '' ? $preferred : storage_path('app/backups'), '/\\');
+
+        foreach ($candidates as $candidate) {
+            if (! is_string($candidate) || $candidate === '') {
+                continue;
+            }
+            $candidate = rtrim($candidate, '/\\');
+            if ($candidate !== self::$resolvedRoot) {
+                PersistentVolume::migrateBackupArchives($candidate, self::$resolvedRoot);
+            }
+        }
 
         return self::$resolvedRoot;
     }
@@ -39,7 +48,6 @@ class PersistentBackupStorage
      */
     public static function ensureBackupsDirectory(): array
     {
-        self::flushResolved();
         $root = self::backupsRoot();
 
         try {
