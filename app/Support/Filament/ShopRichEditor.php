@@ -4,6 +4,7 @@ namespace App\Support\Filament;
 
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\RichEditor\ToolbarButtonGroup;
+use Filament\Support\Icons\Heroicon;
 
 final class ShopRichEditor
 {
@@ -31,7 +32,7 @@ final class ShopRichEditor
                         'h5',
                         'h6',
                     ])
-                        ->icon('fi-o-bars-3-bottom-left')
+                        ->icon(Heroicon::OutlinedBars3)
                         ->textualButtons(),
                 ],
                 ['alignStart', 'alignCenter', 'alignEnd'],

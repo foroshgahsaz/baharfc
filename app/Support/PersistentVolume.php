@@ -107,6 +107,83 @@ class PersistentVolume
         return null;
     }
 
+    /**
+     * Prefer a root that already contains backup archives, so deploys do not switch to an empty ephemeral folder.
+     *
+     * @param  list<string>  $candidates
+     */
+    public static function chooseBackupRoot(array $candidates): ?string
+    {
+        $ranked = [];
+
+        foreach ($candidates as $priority => $candidate) {
+            if (! is_string($candidate) || $candidate === '') {
+                continue;
+            }
+
+            $ranked[] = [
+                'path' => rtrim($candidate, '/\\'),
+                'priority' => $priority,
+                'inventory' => self::countBackupArchives($candidate),
+            ];
+        }
+
+        if ($ranked === []) {
+            return null;
+        }
+
+        usort($ranked, function (array $a, array $b): int {
+            if ($a['inventory'] !== $b['inventory']) {
+                return $b['inventory'] <=> $a['inventory'];
+            }
+
+            return $a['priority'] <=> $b['priority'];
+        });
+
+        foreach ($ranked as $row) {
+            if (self::ensureWritableDirectory($row['path'])) {
+                return $row['path'];
+            }
+        }
+
+        return null;
+    }
+
+    public static function countBackupArchives(string $root): int
+    {
+        $root = rtrim($root, '/\\');
+        $count = 0;
+
+        foreach (['database', 'files'] as $type) {
+            $dir = $root.DIRECTORY_SEPARATOR.$type;
+            if (! is_dir($dir)) {
+                continue;
+            }
+
+            foreach (File::files($dir) as $file) {
+                if ($file->isFile()) {
+                    $count++;
+                }
+            }
+        }
+
+        return $count;
+    }
+
+    public static function migrateBackupArchives(string $fromRoot, string $toRoot): void
+    {
+        $fromRoot = rtrim($fromRoot, '/\\');
+        $toRoot = rtrim($toRoot, '/\\');
+
+        if ($fromRoot === '' || $toRoot === '' || $fromRoot === $toRoot) {
+            return;
+        }
+
+        foreach (['database', 'files'] as $type) {
+            self::migrateFiles($fromRoot.DIRECTORY_SEPARATOR.$type, $toRoot.DIRECTORY_SEPARATOR.$type);
+        }
+    }
+
     public static function relaxPermissions(string $path): void
     {
         @chmod($path, 0775);
