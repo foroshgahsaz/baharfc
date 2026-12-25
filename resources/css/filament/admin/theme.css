@@ -3,6 +3,7 @@
 @import '../media-library.css';
 @import './shop-page-builder.css';
 @import './woocommerce-product-editor.css';
+@import './rich-editor-font-size.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
