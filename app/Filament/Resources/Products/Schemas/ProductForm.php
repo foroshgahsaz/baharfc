@@ -50,6 +50,7 @@ class ProductForm
                                             ->columnSpanFull()
                                             ->live(debounce: 800),
                                         RichEditor::make('description')
+                                            ->resizableImages()
                                             ->label('توضیحات محصول')
                                             ->columnSpanFull()
                                             ->live(debounce: 800),

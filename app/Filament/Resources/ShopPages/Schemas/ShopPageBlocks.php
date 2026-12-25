@@ -135,6 +135,7 @@ class ShopPageBlocks
                             ->maxLength(200),
                         RichEditor::make('body')
                             ->label('متن')
+                            ->resizableImages()
                             ->columnSpanFull()
                             ->fileAttachmentsDisk('public')
                             ->fileAttachmentsDirectory('editor-uploads')

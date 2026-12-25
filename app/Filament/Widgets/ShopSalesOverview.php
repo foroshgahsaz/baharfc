@@ -9,6 +9,10 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class ShopSalesOverview extends StatsOverviewWidget
 {
+    protected static ?int $sort = 2;
+
+    protected int|string|array $columnSpan = 'full';
+
     protected ?string $pollingInterval = null;
 
     protected function getStats(): array

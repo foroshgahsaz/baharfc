@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Admin\BackupService;
+use App\Support\Admin\BackupSchedule;
 use App\Support\PersistentBackupStorage;
 use Illuminate\Console\Command;
 
@@ -55,6 +56,8 @@ class BaharfcBackupCommand extends Command
 
             return self::FAILURE;
         }
+
+        BackupSchedule::recordSuccessfulRun();
 
         return self::SUCCESS;
     }

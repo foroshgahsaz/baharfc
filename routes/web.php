@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Internal\ScheduledBackupController;
 use App\Http\Controllers\Payment\PaymentCallbackController;
 use App\Http\Controllers\Shop\BlogController;
 use App\Http\Controllers\Shop\BlogFeedController;
@@ -67,3 +68,7 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
 Route::middleware('auth')->group(function (): void {
     Route::get('/orders/{order}/invoice', OrderInvoiceController::class)->name('orders.invoice');
 });
+
+Route::get('/internal/cron/backup', ScheduledBackupController::class)
+    ->middleware('throttle:12,1')
+    ->name('internal.cron.backup');

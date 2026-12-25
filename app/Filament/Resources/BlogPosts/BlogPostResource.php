@@ -3,18 +3,18 @@
 namespace App\Filament\Resources\BlogPosts;
 
 use App\Enums\BlogPostStatus;
-use App\Filament\Forms\Components\MediaPicker;
-use App\Filament\Support\SeoFormSchema;
 use App\Filament\Concerns\ChecksAdminPermissions;
+use App\Filament\Forms\Components\JalaliDateTimePicker;
+use App\Filament\Forms\Components\MediaPicker;
 use App\Filament\Resources\BlogPosts\Pages\CreateBlogPost;
 use App\Filament\Resources\BlogPosts\Pages\EditBlogPost;
 use App\Filament\Resources\BlogPosts\Pages\ListBlogPosts;
 use App\Filament\Resources\BlogPosts\RelationManagers\CommentsRelationManager;
+use App\Filament\Support\SeoFormSchema;
 use App\Models\BlogPost;
-use App\Support\SchemaGuard;
 use App\Models\User;
+use App\Support\SchemaGuard;
 use BackedEnum;
-use App\Filament\Forms\Components\JalaliDateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -97,6 +97,7 @@ class BlogPostResource extends Resource
                 RichEditor::make('body')
                     ->label('محتوا')
                     ->required()
+                    ->resizableImages()
                     ->live(debounce: 800)
                     ->columnSpanFull(),
                 Select::make('blogTags')
