@@ -7,6 +7,7 @@ use App\Enums\ShopPageProductSource;
 use App\Filament\Forms\Components\MediaPicker;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Filament\ShopRichEditor;
 use App\Support\Shop\ShopPageBlockCatalog;
 use App\Support\ShopPageBlockSpacing;
 use Filament\Actions\Action;
@@ -133,13 +134,13 @@ class ShopPageBlocks
                         TextInput::make('heading')
                             ->label('عنوان')
                             ->maxLength(200),
-                        RichEditor::make('body')
-                            ->label('متن')
-                            ->resizableImages()
-                            ->columnSpanFull()
-                            ->fileAttachmentsDisk('public')
-                            ->fileAttachmentsDirectory('editor-uploads')
-                            ->fileAttachmentsVisibility('public'),
+                        ShopRichEditor::configure(
+                            RichEditor::make('body')
+                                ->label('متن')
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsDirectory('editor-uploads')
+                                ->fileAttachmentsVisibility('public'),
+                        )->columnSpanFull(),
                         ...self::spacingSection(),
                     ]),
                     self::widget('newsletter', 'خبرنامه', Heroicon::OutlinedEnvelope, [

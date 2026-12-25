@@ -3693,6 +3693,53 @@ html:has(body.lebasino-page) {
     color: #404650;
 }
 
+.lebasino-page .fs-product-prose span.color {
+    color: var(--color, inherit);
+}
+
+.lebasino-page .fs-product-prose p.lead {
+    font-size: 1.15em;
+    line-height: 1.85;
+    font-weight: 500;
+    color: #2a2d35;
+}
+
+.lebasino-page .fs-product-prose h1 {
+    font-size: 1.85em;
+    font-weight: 800;
+    margin: 1.25em 0 0.5em;
+}
+
+.lebasino-page .fs-product-prose h2 {
+    font-size: 1.5em;
+    font-weight: 700;
+    margin: 1.15em 0 0.45em;
+}
+
+.lebasino-page .fs-product-prose h3 {
+    font-size: 1.25em;
+    font-weight: 700;
+    margin: 1em 0 0.4em;
+}
+
+.lebasino-page .fs-product-prose h4 {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 0.9em 0 0.35em;
+}
+
+.lebasino-page .fs-product-prose h5,
+.lebasino-page .fs-product-prose h6 {
+    font-size: 1em;
+    font-weight: 600;
+    margin: 0.75em 0 0.3em;
+}
+
+.lebasino-page .fs-product-prose small {
+    font-size: 0.875em;
+    color: #707486;
+}
+
 .lebasino-page .fs-product-intro-highlight {
     padding: 20px;
     border-radius: 16px;

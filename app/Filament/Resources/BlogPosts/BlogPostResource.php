@@ -13,6 +13,7 @@ use App\Filament\Resources\BlogPosts\RelationManagers\CommentsRelationManager;
 use App\Filament\Support\SeoFormSchema;
 use App\Models\BlogPost;
 use App\Models\User;
+use App\Support\Filament\ShopRichEditor;
 use App\Support\SchemaGuard;
 use BackedEnum;
 use Filament\Forms\Components\RichEditor;
@@ -94,12 +95,12 @@ class BlogPostResource extends Resource
                     ->rows(3)
                     ->live(debounce: 800)
                     ->columnSpanFull(),
-                RichEditor::make('body')
-                    ->label('محتوا')
-                    ->required()
-                    ->resizableImages()
-                    ->live(debounce: 800)
-                    ->columnSpanFull(),
+                ShopRichEditor::configure(
+                    RichEditor::make('body')
+                        ->label('محتوا')
+                        ->required()
+                        ->live(debounce: 800),
+                )->columnSpanFull(),
                 Select::make('blogTags')
                     ->label('برچسب‌ها')
                     ->relationship('blogTags', 'name')
