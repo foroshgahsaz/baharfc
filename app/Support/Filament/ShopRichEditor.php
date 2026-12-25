@@ -2,9 +2,8 @@
 
 namespace App\Support\Filament;
 
+use App\Filament\RichEditor\Plugins\ShopFontSizePlugin;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\RichEditor\ToolbarButtonGroup;
-use Filament\Support\Icons\Heroicon;
 
 final class ShopRichEditor
 {
@@ -14,27 +13,15 @@ final class ShopRichEditor
     public static function configure(RichEditor $editor): RichEditor
     {
         return $editor
+            ->plugins([
+                ShopFontSizePlugin::make(),
+            ])
             ->resizableImages()
             ->customTextColors()
             ->textColors(self::textColorPalette())
             ->toolbarButtons([
                 ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
-                ['textColor'],
-                [
-                    ToolbarButtonGroup::make('اندازه متن', [
-                        'paragraph',
-                        'small',
-                        'lead',
-                        'h1',
-                        'h2',
-                        'h3',
-                        'h4',
-                        'h5',
-                        'h6',
-                    ])
-                        ->icon(Heroicon::OutlinedBars3)
-                        ->textualButtons(),
-                ],
+                ['fontSize', 'textColor'],
                 ['alignStart', 'alignCenter', 'alignEnd'],
                 ['blockquote', 'codeBlock', 'bulletList', 'orderedList'],
                 [

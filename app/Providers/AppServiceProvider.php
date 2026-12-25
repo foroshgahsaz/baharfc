@@ -19,6 +19,8 @@ use App\Support\ShopAppearance;
 use App\Support\ShopMenu;
 use App\Support\ShopMobileNav;
 use App\Support\ShopSmsConfig;
+use Filament\Support\Assets\Js;
+use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -47,6 +49,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        FilamentAsset::register([
+            Js::make(
+                'rich-content-plugins/shop-font-size',
+                resource_path('js/filament/rich-content-plugins/shop-font-size.js'),
+            )->loadedOnRequest(),
+        ]);
+
         if (! $this->app->runningUnitTests()) {
             static $storageSymlinkChecked = false;
             if (! $storageSymlinkChecked) {
