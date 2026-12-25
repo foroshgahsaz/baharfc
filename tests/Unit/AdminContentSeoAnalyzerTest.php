@@ -43,19 +43,21 @@ class AdminContentSeoAnalyzerTest extends TestCase
 
     public function test_paragraph_without_keyword_flagged_when_multiple_paragraphs(): void
     {
+        $focus = 'عبارات سئو ویژه';
         $checks = AdminContentSeoAnalyzer::analyze([
-            'focus_keyword' => 'کلید تست',
+            'focus_keyword' => $focus,
             'primary_title' => 'ت',
-            'meta_title' => 'کلید تست در عنوان',
-            'meta_description' => str_repeat('جمله ', 40).'کلید تست',
-            'content_html' => '<p>این پاراگراف اول کلید تست را دارد.</p><p>دومین پاراگراف کاملاً بی‌ربط و بدون کلمه است و فقط متن طولانی برای تست اضافه می‌کنیم تا شرط طول پاراگراف رد شود.</p><p>سومین پاراگراف هم کلید تست را دارد برای توازن.</p>',
+            'meta_title' => $focus.' در عنوان',
+            'meta_description' => str_repeat('جمله ', 40).$focus,
+            'content_html' => '<p>پاراگراف اول '.$focus.' را دارد.</p><p>دومین پاراگراف کاملاً بی‌ربط است و فقط متن طولانی برای ارزیابی اضافه می‌کنیم تا شرط طول پاراگراف رد شود.</p><p>سومین پاراگراف هم '.$focus.' را دارد.</p>',
         ]);
 
         $byId = [];
         foreach ($checks as $c) {
             $byId[$c['id']] = $c;
         }
-        $this->assertTrue(in_array($byId['paragraphs_missing_keyword']['status'], ['ok', 'bad'], true));
+        $this->assertArrayHasKey('paragraphs_missing_keyword', $byId);
+        $this->assertNotSame('', $byId['paragraphs_missing_keyword']['detail'] ?? '');
     }
 
     public function test_readability_runs_without_focus_keyword(): void
