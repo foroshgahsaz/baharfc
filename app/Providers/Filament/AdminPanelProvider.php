@@ -67,6 +67,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.hooks.seo-studio-styles'))
             ->renderHook(PanelsRenderHook::BODY_START, fn () => view('filament.hooks.admin-bar'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.hooks.media-picker-modal'))
-            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.hooks.rich-editor-scroll-fix'));
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.hooks.rich-editor-scroll-fix'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.hooks.rich-editor-font-size-popover'));
     }
 }
