@@ -1,0 +1,49 @@
+.fi-shop-font-size-popover {
+    position: fixed;
+    z-index: 80;
+    width: 12rem;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--gray-950) 10%, var(--gray-200));
+    background: var(--fi-bg, #fff);
+    box-shadow: 0 10px 30px color-mix(in oklab, var(--gray-950) 15%, transparent);
+}
+
+.fi-shop-font-size-popover label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gray-600);
+}
+
+.fi-shop-font-size-popover input {
+    width: 100%;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in oklab, var(--gray-950) 10%, var(--gray-200));
+    padding: 0.45rem 0.55rem;
+    font-size: 0.875rem;
+    direction: ltr;
+    text-align: center;
+}
+
+.fi-shop-font-size-popover-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-top: 0.65rem;
+}
+
+.fi-shop-font-size-popover-actions button {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in oklab, var(--gray-950) 10%, var(--gray-200));
+    background: var(--fi-bg, #fff);
+}
+
+.fi-shop-font-size-popover-actions button.is-primary {
+    background: var(--primary-600);
+    border-color: var(--primary-600);
+    color: #fff;
+}
