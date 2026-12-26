@@ -46,7 +46,7 @@ class ShopFontSizePlugin implements RichContentPlugin
             RichEditorTool::make('fontSize')
                 ->label('اندازه متن')
                 ->icon(Heroicon::OutlinedBarsArrowUp)
-                ->jsHandler('window.openShopFontSizePopover($getEditor(), $el)'),
+                ->jsHandler('window.openShopFontSizePopover?.($getEditor(), $el)'),
         ];
     }
 
