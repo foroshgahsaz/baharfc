@@ -54,7 +54,7 @@ html:has(body.lebasino-page) {
 }
 
 .lebasino-page .brand {
-    font-family: 'Peyda', Arial, sans-serif;
+    font-family: 'Yekan', 'YekanBakh', ui-sans-serif, system-ui, sans-serif;
     font-size: 36px;
     letter-spacing: 1px;
     line-height: 1;

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import url('/fonts/yekan/fonts.css');
 @import './lebasino-shop.css';
 @import './admin-bar.css';
 
@@ -7,16 +8,8 @@
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
 
-@font-face {
-    font-family: 'Peyda';
-    src: url('/fonts/PeydaWebVF.woff2') format('woff2');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-}
-
 @theme {
-    --font-sans: 'Peyda', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Yekan', 'YekanBakh', ui-sans-serif, system-ui, sans-serif;
     --color-brand-50: #f0fdfa;
     --color-brand-100: #ccfbf1;
     --color-brand-200: #99f6e4;
