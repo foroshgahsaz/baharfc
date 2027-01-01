@@ -1,0 +1,70 @@
+/* Served at runtime from public/fonts/yekan/ — bundled first in app + admin theme */
+@font-face {
+    font-family: 'YekanBakh';
+    font-style: normal;
+    font-weight: 300;
+    src:
+        url('/fonts/yekan/YekanBakhFaNum-Light.woff2') format('woff2'),
+        url('/fonts/yekan/YekanBakhFaNum-Light.woff') format('woff');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'YekanBakh';
+    font-style: normal;
+    font-weight: 400;
+    src:
+        url('/fonts/yekan/YekanBakhFaNum-Regular.woff2') format('woff2'),
+        url('/fonts/yekan/YekanBakhFaNum-Regular.woff') format('woff');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'YekanBakh';
+    font-style: normal;
+    font-weight: 600;
+    src:
+        url('/fonts/yekan/YekanBakhFaNum-SemiBold.woff2') format('woff2'),
+        url('/fonts/yekan/YekanBakhFaNum-SemiBold.woff') format('woff');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'YekanBakh';
+    font-style: normal;
+    font-weight: 700;
+    src:
+        url('/fonts/yekan/YekanBakhFaNum-Bold.woff2') format('woff2'),
+        url('/fonts/yekan/YekanBakhFaNum-Bold.woff') format('woff');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'YekanBakh';
+    font-style: normal;
+    font-weight: 800;
+    src:
+        url('/fonts/yekan/YekanBakhFaNum-ExtraBold.woff2') format('woff2'),
+        url('/fonts/yekan/YekanBakhFaNum-ExtraBold.woff') format('woff');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'YekanBakh';
+    font-style: normal;
+    font-weight: 900;
+    src:
+        url('/fonts/yekan/YekanBakhFaNum-Black.woff2') format('woff2'),
+        url('/fonts/yekan/YekanBakhFaNum-Black.woff') format('woff');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Yekan';
+    font-style: normal;
+    font-weight: 400;
+    src:
+        url('/fonts/yekan/YekanBakhFaNum-Regular.woff2') format('woff2'),
+        url('/fonts/yekan/YekanBakhFaNum-Regular.woff') format('woff');
+    font-display: swap;
+}

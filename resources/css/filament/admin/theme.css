@@ -1,5 +1,5 @@
+@import '../../yekan-fonts.css';
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
-@import url('/fonts/yekan/fonts.css');
 @import '../../admin-bar.css';
 @import '../media-library.css';
 @import './shop-page-builder.css';
