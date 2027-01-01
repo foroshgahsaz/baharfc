@@ -18,6 +18,7 @@ php artisan serve
 
 - **فروشگاه:** http://127.0.0.1:8000
 - **ادمین (فارسی RTL):** http://127.0.0.1:8000/admin
+- **راهنمای آموزشی HTML (قیمت‌ها و بخش‌ها، قابل جستجو):** http://127.0.0.1:8000/docs/rahnamaye-modiriat-frooshgah.html
 
 ### ادمین (پس از seed)
 
