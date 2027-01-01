@@ -32,7 +32,7 @@ php artisan serve
 - **OTP:** `/login` — کد در محیط local داخل `storage/logs/laravel.log`
 - **نام کاربری:** `/register` سپس `/login`
 
-فونت **Abar Mid FaNum** در `public/fonts/AbarMidFaNum-Regular.woff2`.
+فونت **یکان بخ** (Yekan Bakh FaNum) در `public/fonts/yekan/` — منبع: [mainshop](https://github.com/foroshgahsaz/mainshop/tree/master/public/fonts/yekan).
 
 ## استقرار در سرور
 
