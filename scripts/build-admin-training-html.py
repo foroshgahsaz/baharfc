@@ -12,6 +12,150 @@ def esc(s: str) -> str:
     return html.escape(s, quote=True)
 
 
+def admin_links(links: list[tuple[str, str]]) -> str:
+    if not links:
+        return ""
+    parts = [
+        '<div class="admin-links"><span class="admin-links-label">ورود به همان بخش در ادمین:</span>',
+    ]
+    for path, label in links:
+        parts.append(
+            f'<a class="admin-open" href="{esc(path)}" target="_blank" '
+            f'rel="noopener noreferrer">{esc(label)}</a>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def store_links(links: list[tuple[str, str]]) -> str:
+    if not links:
+        return ""
+    parts = [
+        '<div class="store-links"><span class="admin-links-label">مشاهده در فروشگاه (سایت):</span>',
+    ]
+    for path, label in links:
+        parts.append(
+            f'<a class="store-open" href="{esc(path)}" target="_blank" '
+            f'rel="noopener noreferrer">{esc(label)}</a>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+SECTION_ADMIN_LINKS: dict[str, list[tuple[str, str]]] = {
+    "intro": [("/admin", "داشبورد پنل")],
+    "workflows": [
+        ("/admin/shop-settings", "تنظیمات سایت"),
+        ("/admin/payment-gateway-settings", "درگاه‌های پرداخت"),
+        ("/admin/shipping-methods", "حمل و نقل"),
+        ("/admin/shop-pages", "پیج‌بیلدر (صفحه اصلی)"),
+        ("/admin/products", "محصولات"),
+        ("/admin/product-excel-import", "ورود اکسل"),
+        ("/admin/coupons", "کدهای تخفیف"),
+        ("/admin/orders", "سفارش‌ها"),
+        ("/admin/menus", "منوها"),
+        ("/admin/blog-posts", "مقالات"),
+        ("/admin/contact-messages", "صندوق تماس"),
+    ],
+    "pricing": [
+        ("/admin/products", "قیمت محصولات"),
+        ("/admin/shipping-methods", "هزینه ارسال"),
+        ("/admin/coupons", "کوپن‌ها"),
+        ("/admin/orders", "مبالغ سفارش"),
+        ("/admin/payment-gateway-settings", "درگاه پرداخت"),
+    ],
+    "dashboard": [("/admin", "داشبورد")],
+    "products": [
+        ("/admin/products", "لیست محصولات"),
+        ("/admin/products/create", "ایجاد محصول جدید"),
+    ],
+    "categories": [
+        ("/admin/categories", "دسته‌بندی‌ها"),
+        ("/admin/categories/create", "ایجاد دسته"),
+    ],
+    "brands": [
+        ("/admin/brands", "برندها"),
+        ("/admin/brands/create", "ایجاد برند"),
+    ],
+    "excel": [("/admin/product-excel-import", "ورود اکسل")],
+    "shipping": [
+        ("/admin/shipping-methods", "روش‌های ارسال"),
+        ("/admin/shipping-methods/create", "ایجاد روش ارسال"),
+    ],
+    "coupons": [
+        ("/admin/coupons", "کدهای تخفیف"),
+        ("/admin/coupons/create", "ایجاد کوپن"),
+    ],
+    "orders": [
+        ("/admin/orders", "سفارش‌ها"),
+        ("/admin/payments", "پرداخت‌ها"),
+    ],
+    "menus": [
+        ("/admin/menus", "مدیریت منو"),
+        ("/admin/menus/create", "ایجاد منو"),
+    ],
+    "contact-returns-reviews": [
+        ("/admin/contact-messages", "صندوق تماس"),
+        ("/admin/return-requests", "مرجوعی‌ها"),
+        ("/admin/product-reviews", "دیدگاه محصول"),
+        ("/admin/product-questions", "پرسش محصول"),
+    ],
+    "marketing": [
+        ("/admin/banners", "اسلایدر صفحه اصلی"),
+        ("/admin/blog-posts", "مقالات"),
+        ("/admin/blog-categories", "دسته‌های بلاگ"),
+        ("/admin/blog-tags", "برچسب بلاگ"),
+        ("/admin/blog-comments", "نظرات بلاگ"),
+        ("/admin/shop-pages", "پیج‌بیلدر فروشگاه"),
+    ],
+    "widgets": [("/admin/shop-pages", "پیج‌بیلدر — چینش ویجت")],
+    "seo": [
+        ("/admin/products", "سئو محصول"),
+        ("/admin/blog-posts", "سئو مقاله"),
+    ],
+    "media": [("/admin/media", "کتابخانهٔ رسانه")],
+    "traffic": [("/admin/traffic-statistics", "آمار بازدید")],
+    "shop-settings": [("/admin/shop-settings", "تنظیمات سایت")],
+    "sms-gateways": [
+        ("/admin/sms-settings", "تنظیمات پیامک"),
+        ("/admin/payment-gateway-settings", "درگاه‌های پرداخت"),
+    ],
+    "system": [
+        ("/admin/backups", "بک‌آپ"),
+        ("/admin/error-logs", "آرشیو خطاها"),
+        ("/admin/notification-settings", "اعلان‌ها"),
+    ],
+    "access": [
+        ("/admin/users", "کاربران و مشتریان"),
+        ("/admin/admin-roles", "نقش‌های دسترسی"),
+    ],
+    "storefront": [],
+    "editor": [
+        ("/admin/products/create", "ویرایشگر در محصول"),
+        ("/admin/blog-posts/create", "ویرایشگر در مقاله"),
+    ],
+    "faq": [
+        ("/admin/backups", "بک‌آپ"),
+        ("/admin/error-logs", "لاگ خطا"),
+        ("/admin/shop-pages", "پیج‌بیلدر"),
+    ],
+}
+
+SECTION_STORE_LINKS: dict[str, list[tuple[str, str]]] = {
+    "intro": [("/", "صفحه اصلی فروشگاه")],
+    "storefront": [
+        ("/", "صفحه اصلی"),
+        ("/products", "همه محصولات"),
+        ("/cart", "سبد خرید"),
+        ("/login", "ورود مشتری"),
+        ("/register", "ثبت‌نام"),
+        ("/account", "حساب کاربری"),
+    ],
+    "shop-settings": [("/contact", "صفحه تماس")],
+    "marketing": [("/", "صفحه اصلی (ویجت‌ها)")],
+}
+
+
 def field_table(rows: list[tuple]) -> str:
     """rows: (label, key, typ, required, desc)"""
     parts = [
@@ -29,9 +173,11 @@ def field_table(rows: list[tuple]) -> str:
 
 
 def section(sid: str, title: str, keywords: str, body: str) -> str:
+    nav = admin_links(SECTION_ADMIN_LINKS.get(sid, []))
+    nav += store_links(SECTION_STORE_LINKS.get(sid, []))
     return (
         f'<section class="guide" id="{sid}" data-guide data-keywords="{esc(keywords)}">'
-        f"<h2>{esc(title)}</h2>{body}</section>\n"
+        f"<h2>{esc(title)}</h2>{nav}{body}</section>\n"
     )
 
 
@@ -50,6 +196,7 @@ SECTIONS.append(
 <li>پس از ورود، منوی کناری همهٔ بخش‌ها را نشان می‌دهد (دسترسی‌ها به <em>نقش</em> وابسته است).</li>
 <li>واحد پول در فروش: <strong>تومان</strong> (اعداد صحیح در فرم‌ها).</li>
 <li>برای جستجوی سریع از کادر بالای صفحه استفاده کنید؛ می‌توانید نام منو، نام فیلد، یا کلمهٔ «قیمت» را تایپ کنید.</li>
+<li>زیر عنوان هر بخش دکمهٔ <strong>ورود به همان بخش در ادمین</strong> است — در تب جدید باز می‌شود (اگر لاگین نیستید، ابتدا وارد <code>/admin</code> شوید).</li>
 </ul>
 <h3>ورود اولیه (محیط نمونه)</h3>
 <p>در seed توسعه: ایمیل <code>admin@baharfc.local</code> و رمز <code>password</code> — در پروداکشن حتماً کاربر و نقش اختصاصی بسازید.</p>
@@ -696,6 +843,15 @@ ul.compact,ol.steps{margin:.4rem 0;padding-right:1.35rem}
 p.note{font-size:.9rem;background:#fffbeb;border:1px solid #fde68a;border-radius:.5rem;padding:.55rem .75rem}
 .formula-inline{font-family:ui-monospace,monospace;color:var(--price)}
 mark.hit{background:#fef08a;padding:0 .1em;border-radius:2px}
+.admin-links,.store-links{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;margin:0 0 1rem;padding:.65rem .75rem;border-radius:.5rem;font-size:.88rem}
+.admin-links{background:#f5f3ff;border:1px solid #ddd6fe}
+.store-links{background:#ecfdf5;border:1px solid #a7f3d0}
+.admin-links-label{color:var(--muted);font-size:.82rem;margin-left:.25rem}
+a.admin-open,a.store-open{display:inline-block;padding:.35rem .7rem;border-radius:.4rem;text-decoration:none;font-weight:600;font-size:.82rem}
+a.admin-open{background:var(--accent);color:#fff}
+a.admin-open:hover{filter:brightness(1.08)}
+a.store-open{background:var(--price);color:#fff}
+a.store-open:hover{filter:brightness(1.08)}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:2rem 1rem}
 """
 
