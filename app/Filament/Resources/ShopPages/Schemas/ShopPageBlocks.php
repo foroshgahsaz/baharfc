@@ -236,8 +236,10 @@ class ShopPageBlocks
     {
         return [
             TextInput::make('title')->label('عنوان (اختیاری)'),
-            MediaPicker::make('image_path')->label('تصویر')->imagesOnly()->columnSpanFull(),
-            TextInput::make('image_url')->label('یا آدرس تصویر')->url(),
+            MediaPicker::make('image_path')->label('تصویر (دسکتاپ)')->imagesOnly()->columnSpanFull(),
+            TextInput::make('image_url')->label('یا آدرس تصویر دسکتاپ')->url(),
+            MediaPicker::make('mobile_image_path')->label('تصویر (موبایل)')->imagesOnly()->columnSpanFull(),
+            TextInput::make('mobile_image_url')->label('یا آدرس تصویر موبایل')->url(),
             TextInput::make('link_url')->label('لینک کلیک')->url(),
         ];
     }

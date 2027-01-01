@@ -89,6 +89,8 @@ class ResolveShopPageBlocks
                         'title' => $row['title'] ?? '',
                         'image_path' => $row['image_path'] ?? null,
                         'image_url' => $row['image_url'] ?? null,
+                        'mobile_image_path' => $row['mobile_image_path'] ?? null,
+                        'mobile_image_url' => $row['mobile_image_url'] ?? null,
                         'link_url' => $row['link_url'] ?? null,
                         'is_active' => true,
                     ]);
