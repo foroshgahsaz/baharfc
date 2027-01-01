@@ -148,6 +148,29 @@ class ShopPageBlocks
                         Textarea::make('subheading')->label('توضیح کوتاه')->rows(2),
                         ...self::spacingSection(),
                     ]),
+                    self::widget('blog_posts', 'آخرین مقالات بلاگ', Heroicon::OutlinedNewspaper, [
+                        TextInput::make('title')
+                            ->label('عنوان')
+                            ->default('آخرین مقالات')
+                            ->maxLength(160),
+                        TextInput::make('subtitle')
+                            ->label('زیرعنوان')
+                            ->maxLength(240),
+                        TextInput::make('limit')
+                            ->label('تعداد مقالات')
+                            ->numeric()
+                            ->default(6)
+                            ->minValue(1)
+                            ->maxValue(12),
+                        Select::make('columns')
+                            ->label('تعداد ستون (دسکتاپ)')
+                            ->options(['2' => '۲', '3' => '۳', '4' => '۴'])
+                            ->default('3')
+                            ->native(false),
+                        TextInput::make('more_label')->label('متن دکمه بیشتر')->default('مشاهده همه'),
+                        TextInput::make('more_url')->label('لینک دکمه بیشتر')->url()->placeholder(route('blog.index')),
+                        ...self::spacingSection(),
+                    ]),
                     self::widget('image_banner', 'بنر تصویری', Heroicon::OutlinedPhoto, [
                         MediaPicker::make('image_path')
                             ->label('تصویر')

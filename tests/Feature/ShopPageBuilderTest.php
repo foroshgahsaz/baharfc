@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\ShopPageStatus;
 use App\Enums\ShopPageType;
+use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\ShopPage;
 use App\Support\Shop\ShopPageBlockNormalizer;
@@ -151,5 +152,37 @@ class ShopPageBuilderTest extends TestCase
         ]);
 
         $this->assertFalse($first->fresh()->is_home);
+    }
+
+    public function test_home_page_builder_shows_latest_blog_posts_widget(): void
+    {
+        BlogPost::query()->create([
+            'title' => 'راهنمای خرید لباس',
+            'slug' => 'clothing-guide',
+            'body' => 'متن مقاله',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        ShopPage::query()->create([
+            'title' => 'خانه',
+            'type' => ShopPageType::Home,
+            'status' => ShopPageStatus::Published,
+            'is_home' => true,
+            'blocks' => [
+                [
+                    'type' => 'blog_posts',
+                    'data' => [
+                        'title' => 'از بلاگ ما',
+                        'limit' => 4,
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('از بلاگ ما', false)
+            ->assertSee('راهنمای خرید لباس', false);
     }
 }

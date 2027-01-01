@@ -6,6 +6,7 @@ use App\Enums\HomeCarouselStyle;
 use App\Enums\ProductType;
 use App\Enums\ShopPageProductSource;
 use App\Models\Banner;
+use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\Product;
 use App\Support\BlogHtmlSanitizer;
@@ -48,6 +49,7 @@ class ResolveShopPageBlocks
                 'rich_text' => $this->richText($data),
                 'newsletter' => $this->newsletter($data),
                 'image_banner' => $this->imageBanner($data),
+                'blog_posts' => $this->blogPosts($data),
                 'catalog_listing' => $this->catalogListing($data, $context),
                 'products_catalog_listing' => $this->productsCatalogListing($data, $context),
                 'category_header' => $this->categoryHeader($data, $context),
@@ -292,6 +294,33 @@ class ResolveShopPageBlocks
             ->latest('id')
             ->limit($limit)
             ->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function blogPosts(array $data): array
+    {
+        $limit = max(1, min(12, (int) ($data['limit'] ?? 6)));
+
+        $posts = BlogPost::query()
+            ->publishedOnSite()
+            ->with(['category', 'author'])
+            ->latest('published_at')
+            ->limit($limit)
+            ->get();
+
+        return [
+            'title' => (string) ($data['title'] ?? 'آخرین مقالات'),
+            'subtitle' => (string) ($data['subtitle'] ?? ''),
+            'columns' => max(2, min(4, (int) ($data['columns'] ?? 3))),
+            'more_label' => (string) ($data['more_label'] ?? 'مشاهده همه'),
+            'more_url' => filled($data['more_url'] ?? null)
+                ? (string) $data['more_url']
+                : route('blog.index'),
+            'posts' => $posts,
+        ];
     }
 
     /**

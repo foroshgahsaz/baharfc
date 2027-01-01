@@ -49,6 +49,11 @@ final class ShopPageBlockCatalog
                 'hint' => 'فرم عضویت خبرنامه',
                 'search' => 'ایمیل',
             ],
+            'blog_posts' => [
+                'accent' => 'indigo',
+                'hint' => 'کارت‌های آخرین مطالب منتشرشده',
+                'search' => 'بلاگ مقاله مطالب',
+            ],
             'image_banner' => [
                 'accent' => 'orange',
                 'hint' => 'یک تصویر بنری با لینک',
@@ -129,6 +134,7 @@ final class ShopPageBlockCatalog
             'blog_header' => (string) ($state['heading'] ?? 'بلاگ'),
             'contact_form' => (string) ($state['heading'] ?? 'فرم تماس'),
             'special_deals' => (string) ($state['title'] ?? 'پیشنهاد شگفت‌انگیز'),
+            'blog_posts' => filled($state['title'] ?? null) ? (string) $state['title'] : 'آخرین مقالات',
             default => '',
         };
     }
