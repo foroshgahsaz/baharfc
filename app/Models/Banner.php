@@ -12,6 +12,8 @@ class Banner extends Model
         'subtitle',
         'image_url',
         'image_path',
+        'mobile_image_url',
+        'mobile_image_path',
         'link_url',
         'sort_order',
         'is_active',
@@ -31,5 +33,14 @@ class Banner extends Model
         }
 
         return filled($this->image_url) ? $this->image_url : null;
+    }
+
+    public function slideMobileImageUrl(): ?string
+    {
+        if (filled($this->mobile_image_path)) {
+            return Storage::disk('public')->url($this->mobile_image_path);
+        }
+
+        return filled($this->mobile_image_url) ? $this->mobile_image_url : null;
     }
 }

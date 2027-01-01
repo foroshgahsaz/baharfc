@@ -48,12 +48,21 @@ class BannerResource extends Resource
             TextInput::make('title')->label('عنوان')->required(),
             TextInput::make('subtitle')->label('زیرعنوان')->columnSpanFull(),
             MediaPicker::make('image_path')
-                ->label('تصویر اسلاید')
+                ->label('تصویر اسلاید (دسکتاپ)')
                 ->imagesOnly()
                 ->helperText('ابعاد پیشنهادی: ۱۳۸۸×۴۶۳ — انتخاب از کتابخانه رسانه')
                 ->columnSpanFull(),
             TextInput::make('image_url')
-                ->label('یا آدرس تصویر (اختیاری)')
+                ->label('یا آدرس تصویر دسکتاپ (اختیاری)')
+                ->url()
+                ->columnSpanFull(),
+            MediaPicker::make('mobile_image_path')
+                ->label('تصویر اسلاید (موبایل)')
+                ->imagesOnly()
+                ->helperText('اختیاری؛ ابعاد پیشنهادی: ۷۵۰×۴۵۵ (نسبت ۱.۶۵:۱). اگر خالی باشد همان تصویر دسکتاپ نمایش داده می‌شود.')
+                ->columnSpanFull(),
+            TextInput::make('mobile_image_url')
+                ->label('یا آدرس تصویر موبایل (اختیاری)')
                 ->url()
                 ->columnSpanFull(),
             TextInput::make('link_url')->label('لینک کلیک')->url(),
