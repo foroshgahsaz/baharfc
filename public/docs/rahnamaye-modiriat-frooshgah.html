@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>راهنمای جامع مدیریت فروشگاه بهار — قیمت‌ها و بخش‌ها</title>
+    <style>
+        :root {
+            --bg: #f4f4f5;
+            --card: #fff;
+            --accent: #7c3aed;
+            --accent-soft: #ede9fe;
+            --text: #18181b;
+            --muted: #52525b;
+            --border: #e4e4e7;
+            --price: #0f766e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, "Segoe UI", Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+        }
+        header {
+            background: linear-gradient(135deg, #5b21b6, #7c3aed);
+            color: #fff;
+            padding: 1.75rem 1.25rem 2rem;
+        }
+        header h1 { margin: 0 0 0.35rem; font-size: 1.5rem; }
+        header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+        .search-wrap {
+            max-width: 52rem;
+            margin: -1.25rem auto 0;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 2;
+        }
+        .search-wrap input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+        .search-meta {
+            max-width: 52rem;
+            margin: 0.5rem auto 0;
+            padding: 0 1rem;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        main {
+            max-width: 52rem;
+            margin: 1.25rem auto 3rem;
+            padding: 0 1rem;
+        }
+        nav.toc {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+        nav.toc h2 { margin: 0 0 0.75rem; font-size: 1rem; }
+        nav.toc ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            columns: 2;
+            gap: 1rem;
+        }
+        @media (max-width: 640px) { nav.toc ul { columns: 1; } }
+        nav.toc a {
+            display: block;
+            padding: 0.2rem 0;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        section.guide {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.25rem 1.35rem;
+            margin-bottom: 1rem;
+        }
+        section.guide.hidden { display: none; }
+        section.guide h2 {
+            margin: 0 0 0.75rem;
+            font-size: 1.15rem;
+            color: var(--accent);
+        }
+        section.guide h3 {
+            margin: 1rem 0 0.5rem;
+            font-size: 1rem;
+        }
+        .path {
+            font-size: 0.82rem;
+            color: var(--muted);
+            direction: ltr;
+            text-align: left;
+            background: #fafafa;
+            padding: 0.35rem 0.6rem;
+            border-radius: 0.35rem;
+            margin-bottom: 0.75rem;
+            display: inline-block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin: 0.75rem 0;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.65rem;
+            text-align: right;
+            vertical-align: top;
+        }
+        th { background: var(--accent-soft); }
+        .price-col { color: var(--price); font-weight: 600; }
+        mark.hit { background: #fef08a; padding: 0 0.1em; border-radius: 2px; }
+        ul.compact { margin: 0.35rem 0; padding-right: 1.25rem; }
+        .formula {
+            background: #ecfeff;
+            border: 1px solid #a5f3fc;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+            padding: 2rem 1rem;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>راهنمای آموزشی پنل مدیریت فروشگاه بهار</h1>
+    <p>تمام بخش‌های ادمین، فیلدهای قیمت (تومان) و نحوهٔ نمایش در فروشگاه — با جستجوی فارسی</p>
+</header>
+
+<div class="search-wrap">
+    <input id="q" type="search" placeholder="جستجو: مثلاً قیمت، کوپن، درگاه، اکسل، سفارش، متغیر، ارسال…" autocomplete="off">
+</div>
+<p class="search-meta" id="meta">برای دیدن همهٔ بخش‌ها، جعبهٔ جستجو را خالی بگذارید.</p>
+
+<main>
+    <nav class="toc" aria-label="فهرست">
+        <h2>فهرست سریع</h2>
+        <ul>
+            <li><a href="#dash">داشبورد و فروش</a></li>
+            <li><a href="#pricing-master">جدول مرجع قیمت‌ها</a></li>
+            <li><a href="#products">محصولات و قیمت‌گذاری</a></li>
+            <li><a href="#variants">متغیرها (سایز / رنگ)</a></li>
+            <li><a href="#excel">ورود اکسل و ستون قیمت</a></li>
+            <li><a href="#shipping">حمل و نقل</a></li>
+            <li><a href="#coupons">کد تخفیف</a></li>
+            <li><a href="#orders">سفارش و مبلغ نهایی</a></li>
+            <li><a href="#payments">پرداخت و درگاه‌ها</a></li>
+            <li><a href="#shop-group">سایر منوی فروشگاه</a></li>
+            <li><a href="#marketing">بازاریابی و محتوا</a></li>
+            <li><a href="#settings">تنظیمات</a></li>
+            <li><a href="#access">دسترسی‌ها</a></li>
+            <li><a href="#storefront">نمایش قیمت در سایت</a></li>
+            <li><a href="#editor">ویرایشگر متن (مقاله / محصول)</a></li>
+        </ul>
+    </nav>
+
+    <section class="guide" id="intro" data-guide
+        data-keywords="شروع ورود ادمین آموزش راهنما /admin مدیریت فروشگاه">
+        <h2>شروع کار</h2>
+        <p>آدرس پنل: <span class="path">/admin</span> — پس از ورود، منوی راست (در RTL) همهٔ بخش‌ها را نشان می‌دهد.</p>
+        <p>واحد پول در تمام سیستم <strong>تومان</strong> است (بدون اعشار ریال در فرم‌های ادمین؛ اعداد صحیح).</p>
+        <p>این فایل را می‌توانید در مرورگر باز کنید یا از مسیر سایت سرو دهید: <span class="path">/docs/rahnamaye-modiriat-frooshgah.html</span></p>
+    </section>
+
+    <section class="guide" id="dash" data-guide
+        data-keywords="داشبورد ویجت فروش نمودار سفارش تومان آمار">
+        <h2>داشبورد</h2>
+        <span class="path">/admin</span>
+        <ul class="compact">
+            <li><strong>فروش (تومان):</strong> جمع مبالغ سفارش‌های پرداخت‌شده در بازهٔ انتخابی.</li>
+            <li><strong>نمودار فروش ۱۴ روز اخیر:</strong> محور عمودی مبلغ به تومان.</li>
+            <li><strong>آخرین سفارش‌ها:</strong> ستون مبلغ = فیلد <code>total</code> هر سفارش.</li>
+        </ul>
+        <p>گزارش بازدید (بدون قیمت): منوی <strong>گزارش‌ها → آمار بازدید</strong> — <span class="path">/admin/traffic-statistics</span></p>
+    </section>
+
+    <section class="guide" id="pricing-master" data-guide
+        data-keywords="قیمت تومان جدول مرجع price compare_at subtotal discount shipping total کوپن متغیر اکسل">
+        <h2>جدول مرجع همهٔ فیلدهای قیمت</h2>
+        <p>برای جستجوی دقیق، نام فیلد انگلیسی در دیتابیس هم در جدول آمده است.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>بخش</th>
+                    <th>برچسب در ادمین</th>
+                    <th>فیلد / محل</th>
+                    <th class="price-col">واحد / توضیح</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>محصول ساده</td>
+                    <td>قیمت عادی</td>
+                    <td><code>products.price</code></td>
+                    <td class="price-col">تومان — مبلغ فروش فعلی</td>
+                </tr>
+                <tr>
+                    <td>محصول ساده</td>
+                    <td>قیمت قبل از تخفیف</td>
+                    <td><code>products.compare_at_price</code></td>
+                    <td class="price-col">تومان — خط‌خورده در ویترین (اختیاری)</td>
+                </tr>
+                <tr>
+                    <td>محصول متغیر</td>
+                    <td>قیمت (تب متغیرها)</td>
+                    <td><code>product_variants.price</code></td>
+                    <td class="price-col">تومان — برای هر سایز/رنگ جدا</td>
+                </tr>
+                <tr>
+                    <td>محصول متغیر</td>
+                    <td>قیمت خط‌خورده</td>
+                    <td><code>product_variants.compare_at_price</code></td>
+                    <td class="price-col">تومان — اختیاری</td>
+                </tr>
+                <tr>
+                    <td>حمل و نقل</td>
+                    <td>هزینه</td>
+                    <td><code>shipping_methods.price</code></td>
+                    <td class="price-col">تومان — به سفارش اضافه می‌شود</td>
+                </tr>
+                <tr>
+                    <td>کد تخفیف</td>
+                    <td>مقدار (درصدی)</td>
+                    <td><code>coupons.value</code> + type=percent</td>
+                    <td class="price-col">۱ تا ۱۰۰ درصد از جمع کالا</td>
+                </tr>
+                <tr>
+                    <td>کد تخفیف</td>
+                    <td>مقدار (ثابت)</td>
+                    <td><code>coupons.value</code> + type=fixed</td>
+                    <td class="price-col">تومان — کسر از سفارش</td>
+                </tr>
+                <tr>
+                    <td>کد تخفیف</td>
+                    <td>حداقل مبلغ سفارش</td>
+                    <td><code>coupons.min_order_amount</code></td>
+                    <td class="price-col">تومان — شرط اعمال کوپن</td>
+                </tr>
+                <tr>
+                    <td>سفارش</td>
+                    <td>جمع کالا</td>
+                    <td><code>orders.subtotal</code></td>
+                    <td class="price-col">تومان — قبل از تخفیف و ارسال</td>
+                </tr>
+                <tr>
+                    <td>سفارش</td>
+                    <td>جمع تخفیف</td>
+                    <td><code>orders.discount_total</code></td>
+                    <td class="price-col">تومان</td>
+                </tr>
+                <tr>
+                    <td>سفارش</td>
+                    <td>هزینه ارسال</td>
+                    <td><code>orders.shipping_total</code></td>
+                    <td class="price-col">تومان</td>
+                </tr>
+                <tr>
+                    <td>سفارش</td>
+                    <td>مبلغ نهایی</td>
+                    <td><code>orders.total</code></td>
+                    <td class="price-col">تومان — مبلغ قابل پرداخت</td>
+                </tr>
+                <tr>
+                    <td>اکسل</td>
+                    <td>ستون «قیمت»</td>
+                    <td>نگاشت به <code>price</code></td>
+                    <td class="price-col">تومان — به‌روزرسانی یا ایجاد محصول</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="formula">
+            <strong>فرمول مبلغ نهایی سفارش:</strong><br>
+            <code>total = subtotal − discount_total + shipping_total</code><br>
+            (مقادیر در لحظهٔ ثبت سفارش ذخیره می‌شوند و بعداً تغییر قیمت محصول، سفارش قدیمی را عوض نمی‌کند.)
+        </div>
+    </section>
+
+    <section class="guide" id="products" data-guide
+        data-keywords="محصولات قیمت عادی قبل تخفیف دسته برند SEO انتشار">
+        <h2>محصولات</h2>
+        <span class="path">/admin/products</span>
+        <h3>بخش قیمت‌گذاری (ستون چپ فرم)</h3>
+        <ul class="compact">
+            <li><strong>قیمت عادی (تومان)</strong> — اجباری برای محصول ساده؛ حداقل ۰.</li>
+            <li><strong>قیمت قبل از تخفیف</strong> — اگر بزرگ‌تر از قیمت عادی باشد، در سایت خط‌خورده نمایش داده می‌شود.</li>
+        </ul>
+        <h3>سایر بخش‌های همان فرم</h3>
+        <ul class="compact">
+            <li>انتشار: نام، نوع (ساده / متغیر)، فعال، ویژه، ترتیب</li>
+            <li>تصویر محصول، دستهٔ اصلی، برند</li>
+            <li>توضیحات کوتاه و محتوای HTML (ویرایشگر)</li>
+            <li>SEO: عنوان متا، توضیح، کلمهٔ کلیدی، Open Graph</li>
+        </ul>
+        <p>لیست محصولات: ستون <strong>قیمت</strong> همان <code>price</code> است (برای متغیر، قیمت پایهٔ محصول تا زمان انتخاب واریانت).</p>
+    </section>
+
+    <section class="guide" id="variants" data-guide
+        data-keywords="متغیر واریانت سایز رنگ قیمت موجودی SKU stock">
+        <h2>متغیرهای محصول</h2>
+        <span class="path">/admin/products/{id}/edit</span> — تب <strong>متغیرها</strong>
+        <table>
+            <thead><tr><th>فیلد</th><th class="price-col">نقش</th></tr></thead>
+            <tbody>
+                <tr><td>قیمت (تومان)</td><td class="price-col">قیمت فروش این ترکیب (مثلاً سایز L)</td></tr>
+                <tr><td>قیمت خط‌خورده</td><td class="price-col">قیمت قبلی نمایشی</td></tr>
+                <tr><td>موجودی</td><td>تعداد — روی اتمام موجودی، خرید محدود می‌شود</td></tr>
+                <tr><td>SKU</td><td>کد انبار (جستجو در اکسل با کد واردات)</td></tr>
+            </tbody>
+        </table>
+        <p>برای محصول <strong>متغیر</strong> مشتری در صفحهٔ محصول ابتدا گزینه را انتخاب می‌کند؛ قیمت نمایشی از واریانت انتخاب‌شده می‌آید.</p>
+    </section>
+
+    <section class="guide" id="excel" data-guide
+        data-keywords="اکسل import excel قیمت موجودی دسته نمونه دانلود ورود محصولات">
+        <h2>ورود اکسل محصولات</h2>
+        <span class="path">/admin/product-excel-import</span>
+        <p>ستون‌های فارسی مرتبط با قیمت:</p>
+        <ul class="compact">
+            <li><strong>قیمت</strong> → فیلد <code>price</code> (تومان)</li>
+            <li><strong>موجودی</strong> → موجودی واریانت یا محصول (بسته به نوع ردیف)</li>
+        </ul>
+        <p>دکمه <strong>دانلود فایل نمونه</strong> سربرگ‌های استاندارد را دارد. گزینه «ایجاد محصول جدید» در صورت نبودن کد، ردیف جدید می‌سازد.</p>
+    </section>
+
+    <section class="guide" id="shipping" data-guide
+        data-keywords="حمل نقل ارسال هزینه shipping پست پیک">
+        <h2>حمل و نقل</h2>
+        <span class="path">/admin/shipping-methods</span>
+        <ul class="compact">
+            <li><strong>هزینه (تومان)</strong> — مبلغ ثابت اضافه‌شونده در checkout برای آن روش (مثلاً پست پیشتاز، پیک).</li>
+            <li>نام روش و وضعیت فعال/غیرفعال.</li>
+        </ul>
+        <p>مشتری در تسویهٔ حساب یک روش را انتخاب می‌کند؛ <code>shipping_total</code> سفارش از همین مبلغ پر می‌شود.</p>
+    </section>
+
+    <section class="guide" id="coupons" data-guide
+        data-keywords="کد تخفیف کوپن درصدی ثابت حداقل سفارش سقف استفاده">
+        <h2>کدهای تخفیف</h2>
+        <span class="path">/admin/coupons</span>
+        <table>
+            <thead><tr><th>فیلد</th><th class="price-col">توضیح دقیق</th></tr></thead>
+            <tbody>
+                <tr><td>نوع: درصدی</td><td class="price-col">مقدار ۱–۱۰۰ = درصد از جمع کالا (subtotal)</td></tr>
+                <tr><td>نوع: مبلغ ثابت</td><td class="price-col">مقدار = تومان کسر از سفارش</td></tr>
+                <tr><td>حداقل مبلغ سفارش</td><td class="price-col">اگر جمع کالا کمتر باشد، کوپن اعمال نمی‌شود</td></tr>
+                <tr><td>سقف استفاده / تعداد استفاده‌شده</td><td>محدودیت تعداد دفعات کل کوپن</td></tr>
+                <tr><td>شروع / پایان اعتبار (شمسی)</td><td>بازهٔ زمانی</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="guide" id="orders" data-guide
+        data-keywords="سفارش پرداخت شده در انتظار فاکتور مبلغ subtotal discount shipping total">
+        <h2>سفارش‌ها</h2>
+        <span class="path">/admin/orders</span>
+        <p>ستون <strong>مبلغ</strong> = <code>total</code> (تومان). در ویرایش سفارش:</p>
+        <ul class="compact">
+            <li>وضعیت سفارش (در انتظار پرداخت، پرداخت‌شده، ارسال‌شده، …)</li>
+            <li>لینک <strong>فاکتور</strong> برای چاپ / PDF</li>
+            <li>اقلام سفارش: هر ردیف قیمت واحد × تعداد در زمان خرید ذخیره شده است</li>
+        </ul>
+        <p>خروجی CSV از لیست سفارش‌ها برای حسابداری.</p>
+    </section>
+
+    <section class="guide" id="payments" data-guide
+        data-keywords="پرداخت درگاه ملت پارسیان دیجی پی اسنپ پی sandbox live سندباکس">
+        <h2>پرداخت‌ها و درگاه‌ها</h2>
+        <p><span class="path">/admin/payments</span> — لیست تراکنش‌ها (مبلغ به تومان، وضعیت، درگاه).</p>
+        <p><span class="path">/admin/payment-gateway-settings</span> — تنظیم درگاه‌ها:</p>
+        <table>
+            <thead><tr><th>درگاه</th><th>شناسه</th><th>یادداشت قیمت</th></tr></thead>
+            <tbody>
+                <tr><td>بانک ملت (به‌پرداخت)</td><td>mellat</td><td class="price-col">مبلغ سفارش بدون کارمزد جدا در پنل</td></tr>
+                <tr><td>بانک پارسیان</td><td>parsian</td><td class="price-col">همان total سفارش</td></tr>
+                <tr><td>دیجی‌پی</td><td>digipay</td><td class="price-col">اقساط / کیف پول — مبلغ کل از سفارش</td></tr>
+                <tr><td>اسنپ‌پی</td><td>snapppay</td><td class="price-col">اقساط — مبلغ کل از سفارش</td></tr>
+            </tbody>
+        </table>
+        <p>حالت <strong>سندباکس</strong> / <strong>واقعی (live)</strong> از بالای صفحهٔ درگاه‌ها؛ در سندباکس پرداخت تست بدون بانک واقعی.</p>
+    </section>
+
+    <section class="guide" id="shop-group" data-guide
+        data-keywords="برند دسته منو تماس مرجوعی دیدگاه پرسش نظر محصول">
+        <h2>سایر منوی «فروشگاه»</h2>
+        <table>
+            <thead><tr><th>منو</th><th>مسیر</th><th>ارتباط با قیمت</th></tr></thead>
+            <tbody>
+                <tr><td>برندها</td><td>/admin/brands</td><td>فقط دسته‌بندی؛ قیمت ندارد</td></tr>
+                <tr><td>دسته‌بندی‌ها</td><td>/admin/categories</td><td>فیلتر ویترین؛ قیمت در محصول است</td></tr>
+                <tr><td>مدیریت منو</td><td>/admin/menus</td><td>لینک به دسته/صفحه</td></tr>
+                <tr><td>صندوق تماس</td><td>/admin/contact-messages</td><td>—</td></tr>
+                <tr><td>مرجوعی‌ها</td><td>/admin/return-requests</td><td>بر اساس مبلغ سفارش اصلی</td></tr>
+                <tr><td>دیدگاه / پرسش محصول</td><td>/admin/product-reviews ، product-questions</td><td>—</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="guide" id="marketing" data-guide
+        data-keywords="اسلایدر بنر پیج بیلدر مقاله بلاگ پیشنهاد ویژه کاروسل">
+        <h2>بازاریابی و محتوا</h2>
+        <ul class="compact">
+            <li><strong>اسلایدر صفحه اصلی</strong> — /admin/banners (تصویر و لینک؛ قیمت در خود بنر نیست)</li>
+            <li><strong>پیج‌بیلدر فروشگاه</strong> — /admin/shop-pages — بلوک‌های کاروسل محصول، پیشنهاد ویژه، دسته‌ها: قیمت از <em>محصولات</em> خوانده می‌شود</li>
+            <li><strong>مقالات / دسته / برچسب / نظرات بلاگ</strong> — محتوای آموزشی؛ قیمت کالا ندارد</li>
+            <li><strong>کتابخانهٔ رسانه</strong> — /admin/media-library — تصاویر برای محصول و محتوا</li>
+        </ul>
+    </section>
+
+    <section class="guide" id="settings" data-guide
+        data-keywords="تنظیمات سایت پیامک اعلان بکاپ خطا sms ippanel">
+        <h2>تنظیمات</h2>
+        <ul class="compact">
+            <li><strong>تنظیمات سایت</strong> — نام فروشگاه، لوگو، تماس، فوتر، موبایل، حالت تعمیر (قیمت مستقیم ندارد)</li>
+            <li><strong>تنظیمات پیامک</strong> — OTP و پیامک سفارش (مبلغ در متن قالب SMS قابل درج است)</li>
+            <li><strong>اعلان‌ها</strong> — خلاصه کانال‌های ایمیل/پیامک</li>
+            <li><strong>بک‌آپ</strong> — پشتیبان دیتابیس (شامل همهٔ قیمت‌ها)</li>
+            <li><strong>آرشیو خطاها</strong> — لاگ خطای سرور</li>
+        </ul>
+    </section>
+
+    <section class="guide" id="access" data-guide
+        data-keywords="نقش دسترسی کاربر مشتری ادمین permission">
+        <h2>دسترسی‌ها</h2>
+        <ul class="compact">
+            <li><strong>نقش‌های دسترسی</strong> — تعیین چه کسی قیمت/سفارش/درگاه را ببیند یا ویرایش کند</li>
+            <li><strong>مشتریان و کاربران</strong> — حساب خریداران (سقف اعتبار جدا ندارد؛ فقط سفارش‌های خودشان)</li>
+        </ul>
+    </section>
+
+    <section class="guide" id="storefront" data-guide
+        data-keywords="ویترین فروشگاه سایت نمایش تخفیف درصد خط خورده سبد خرید checkout">
+        <h2>نمایش قیمت در فروشگاه (سمت مشتری)</h2>
+        <ul class="compact">
+            <li>صفحهٔ محصول: قیمت فعلی + در صورت وجود <code>compare_at_price</code>، درصد تخفیف محاسبه و نمایش داده می‌شود.</li>
+            <li>کارت محصول در لیست و کاروسل: همان منطق از قیمت محصول یا واریانت پیش‌فرض.</li>
+            <li>سبد خرید: جمع جزء قبل از کوپن.</li>
+            <li>تسویه حساب: انتخاب آدرس، حمل و نقل (هزینه ارسال)، کوپن، سپس مبلغ نهایی و انتخاب درگاه.</li>
+        </ul>
+    </section>
+
+    <section class="guide" id="editor" data-guide
+        data-keywords="ویرایشگر اندازه متن رنگ ادیتور rich editor محتوا مقاله">
+        <h2>ویرایشگر متن (محصول و مقاله)</h2>
+        <ul class="compact">
+            <li>ابزار <strong>اندازه متن</strong> — پنجرهٔ px روی متن انتخاب‌شده (۱۰–۹۶)</li>
+            <li><strong>رنگ متن</strong> — پالت از پیش تعریف‌شده</li>
+            <li>تغییر اندازه تصویر در محتوا — کشیدن گوشه تصویر</li>
+        </ul>
+        <p>قیمت عددی در ویرایشگر نیست؛ فقط قالب‌بندی HTML توضیحات است.</p>
+    </section>
+</main>
+
+<footer>
+    فروشگاه بهار — راهنمای آموزشی پنل مدیریت — به‌روز با ساختار Filament ادمین
+</footer>
+
+<script>
+(() => {
+    const input = document.getElementById('q')
+    const meta = document.getElementById('meta')
+    const sections = [...document.querySelectorAll('[data-guide]')]
+
+    const normalize = (s) => s
+        .replace(/\u200c/g, '')
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .toLowerCase()
+        .trim()
+
+    const originals = new Map()
+    sections.forEach((el) => {
+        originals.set(el, el.innerHTML)
+    })
+
+    function clearHighlights(el) {
+        el.innerHTML = originals.get(el)
+    }
+
+    function highlight(el, terms) {
+        clearHighlights(el)
+        if (!terms.length) return
+        let html = el.innerHTML
+        terms.forEach((term) => {
+            if (term.length < 2) return
+            const re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi')
+            html = html.replace(re, '<mark class="hit">$1</mark>')
+        })
+        el.innerHTML = html
+    }
+
+    function scoreSection(el, terms) {
+        const hay = normalize(
+            (el.dataset.keywords || '') + ' ' + el.textContent,
+        )
+        return terms.reduce((n, t) => (hay.includes(t) ? n + 1 : n), 0)
+    }
+
+    function filter() {
+        const raw = normalize(input.value)
+        const terms = raw ? raw.split(/\s+/).filter(Boolean) : []
+        let visible = 0
+
+        sections.forEach((el) => {
+            clearHighlights(el)
+            if (!terms.length) {
+                el.classList.remove('hidden')
+                visible++
+                return
+            }
+            const score = scoreSection(el, terms)
+            if (score > 0) {
+                el.classList.remove('hidden')
+                highlight(el, terms)
+                visible++
+            } else {
+                el.classList.add('hidden')
+            }
+        })
+
+        if (!terms.length) {
+            meta.textContent = `${sections.length} بخش — برای جستجو تایپ کنید.`
+        } else if (visible === 0) {
+            meta.textContent = 'نتیجه‌ای یافت نشد. کلمات دیگری امتحان کنید (مثلاً قیمت، کوپن، درگاه).'
+        } else {
+            meta.textContent = `${visible} بخش مرتبط با «${input.value}».`
+        }
+    }
+
+    input.addEventListener('input', filter)
+    filter()
+})()
+</script>
+</body>
+</html>
