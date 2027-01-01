@@ -1,551 +1,218 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>راهنمای جامع مدیریت فروشگاه بهار — قیمت‌ها و بخش‌ها</title>
-    <style>
-        :root {
-            --bg: #f4f4f5;
-            --card: #fff;
-            --accent: #7c3aed;
-            --accent-soft: #ede9fe;
-            --text: #18181b;
-            --muted: #52525b;
-            --border: #e4e4e7;
-            --price: #0f766e;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: ui-sans-serif, system-ui, "Segoe UI", Tahoma, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.65;
-        }
-        header {
-            background: linear-gradient(135deg, #5b21b6, #7c3aed);
-            color: #fff;
-            padding: 1.75rem 1.25rem 2rem;
-        }
-        header h1 { margin: 0 0 0.35rem; font-size: 1.5rem; }
-        header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
-        .search-wrap {
-            max-width: 52rem;
-            margin: -1.25rem auto 0;
-            padding: 0 1rem;
-            position: relative;
-            z-index: 2;
-        }
-        .search-wrap input {
-            width: 100%;
-            padding: 0.85rem 1rem;
-            border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            font-size: 1rem;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-        }
-        .search-meta {
-            max-width: 52rem;
-            margin: 0.5rem auto 0;
-            padding: 0 1rem;
-            font-size: 0.85rem;
-            color: var(--muted);
-        }
-        main {
-            max-width: 52rem;
-            margin: 1.25rem auto 3rem;
-            padding: 0 1rem;
-        }
-        nav.toc {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            padding: 1rem 1.25rem;
-            margin-bottom: 1.25rem;
-        }
-        nav.toc h2 { margin: 0 0 0.75rem; font-size: 1rem; }
-        nav.toc ul {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-            columns: 2;
-            gap: 1rem;
-        }
-        @media (max-width: 640px) { nav.toc ul { columns: 1; } }
-        nav.toc a {
-            display: block;
-            padding: 0.2rem 0;
-            color: var(--accent);
-            text-decoration: none;
-            font-size: 0.9rem;
-        }
-        section.guide {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            padding: 1.25rem 1.35rem;
-            margin-bottom: 1rem;
-        }
-        section.guide.hidden { display: none; }
-        section.guide h2 {
-            margin: 0 0 0.75rem;
-            font-size: 1.15rem;
-            color: var(--accent);
-        }
-        section.guide h3 {
-            margin: 1rem 0 0.5rem;
-            font-size: 1rem;
-        }
-        .path {
-            font-size: 0.82rem;
-            color: var(--muted);
-            direction: ltr;
-            text-align: left;
-            background: #fafafa;
-            padding: 0.35rem 0.6rem;
-            border-radius: 0.35rem;
-            margin-bottom: 0.75rem;
-            display: inline-block;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-            margin: 0.75rem 0;
-        }
-        th, td {
-            border: 1px solid var(--border);
-            padding: 0.5rem 0.65rem;
-            text-align: right;
-            vertical-align: top;
-        }
-        th { background: var(--accent-soft); }
-        .price-col { color: var(--price); font-weight: 600; }
-        mark.hit { background: #fef08a; padding: 0 0.1em; border-radius: 2px; }
-        ul.compact { margin: 0.35rem 0; padding-right: 1.25rem; }
-        .formula {
-            background: #ecfeff;
-            border: 1px solid #a5f3fc;
-            border-radius: 0.5rem;
-            padding: 0.75rem 1rem;
-            font-size: 0.95rem;
-        }
-        footer {
-            text-align: center;
-            color: var(--muted);
-            font-size: 0.8rem;
-            padding: 2rem 1rem;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>راهنمای جامع کار با فروشگاه بهار — آموزش کامل ادمین</title>
+<style>
+:root{--bg:#f4f4f5;--card:#fff;--accent:#7c3aed;--accent-soft:#ede9fe;--text:#18181b;--muted:#52525b;--border:#e4e4e7;--price:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:15px}
+header{background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;padding:1.75rem 1.25rem 2rem}
+header h1{margin:0 0 .35rem;font-size:1.55rem}
+header p{margin:0;opacity:.92;font-size:.95rem}
+.search-wrap{max-width:56rem;margin:-1.25rem auto 0;padding:0 1rem;position:relative;z-index:2}
+.search-wrap input{width:100%;padding:.9rem 1rem;border:1px solid var(--border);border-radius:.75rem;font-size:1rem;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.search-meta{max-width:56rem;margin:.5rem auto 0;padding:0 1rem;font-size:.85rem;color:var(--muted)}
+main{max-width:56rem;margin:1.25rem auto 3rem;padding:0 1rem}
+nav.toc{background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1rem 1.25rem;margin-bottom:1.25rem}
+nav.toc h2{margin:0 0 .75rem;font-size:1rem}
+nav.toc ul{margin:0;padding:0;list-style:none;columns:2;gap:1rem}
+@media(max-width:720px){nav.toc ul{columns:1}}
+nav.toc a{display:block;padding:.15rem 0;color:var(--accent);text-decoration:none;font-size:.88rem}
+section.guide{background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1.25rem 1.4rem;margin-bottom:1rem}
+section.guide.hidden{display:none}
+section.guide h2{margin:0 0 .85rem;font-size:1.2rem;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:.5rem}
+section.guide h3{margin:1.1rem 0 .45rem;font-size:1.02rem}
+.path{font-size:.8rem;color:var(--muted);direction:ltr;text-align:left;background:#fafafa;padding:.3rem .55rem;border-radius:.35rem;display:inline-block;margin:.25rem 0}
+table.fields{width:100%;border-collapse:collapse;font-size:.86rem;margin:.65rem 0}
+table.fields th,table.fields td{border:1px solid var(--border);padding:.45rem .55rem;text-align:right;vertical-align:top}
+table.fields th{background:var(--accent-soft)}
+table.fields code{font-size:.78rem;background:#f4f4f5;padding:.1rem .25rem;border-radius:3px}
+ul.compact,ol.steps{margin:.4rem 0;padding-right:1.35rem}
+p.note{font-size:.9rem;background:#fffbeb;border:1px solid #fde68a;border-radius:.5rem;padding:.55rem .75rem}
+.formula-inline{font-family:ui-monospace,monospace;color:var(--price)}
+mark.hit{background:#fef08a;padding:0 .1em;border-radius:2px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:2rem 1rem}
+</style>
 </head>
 <body>
 <header>
-    <h1>راهنمای آموزشی پنل مدیریت فروشگاه بهار</h1>
-    <p>تمام بخش‌های ادمین، فیلدهای قیمت (تومان) و نحوهٔ نمایش در فروشگاه — با جستجوی فارسی</p>
+<h1>راهنمای جامع کار با فروشگاه بهار</h1>
+<p>آموزش کامل پنل مدیریت، توضیح تک‌تک فیلدها، قیمت‌گذاری و مسیر مشتری — قابل جستجو</p>
 </header>
-
-<div class="search-wrap">
-    <input id="q" type="search" placeholder="جستجو: مثلاً قیمت، کوپن، درگاه، اکسل، سفارش، متغیر، ارسال…" autocomplete="off">
-</div>
-<p class="search-meta" id="meta">برای دیدن همهٔ بخش‌ها، جعبهٔ جستجو را خالی بگذارید.</p>
-
+<div class="search-wrap"><input id="q" type="search" placeholder="جستجو: نام فیلد، منو، قیمت، کوپن، پیامک، پیج‌بیلدر…" autocomplete="off"></div>
+<p class="search-meta" id="meta"></p>
 <main>
-    <nav class="toc" aria-label="فهرست">
-        <h2>فهرست سریع</h2>
-        <ul>
-            <li><a href="#dash">داشبورد و فروش</a></li>
-            <li><a href="#pricing-master">جدول مرجع قیمت‌ها</a></li>
-            <li><a href="#products">محصولات و قیمت‌گذاری</a></li>
-            <li><a href="#variants">متغیرها (سایز / رنگ)</a></li>
-            <li><a href="#excel">ورود اکسل و ستون قیمت</a></li>
-            <li><a href="#shipping">حمل و نقل</a></li>
-            <li><a href="#coupons">کد تخفیف</a></li>
-            <li><a href="#orders">سفارش و مبلغ نهایی</a></li>
-            <li><a href="#payments">پرداخت و درگاه‌ها</a></li>
-            <li><a href="#shop-group">سایر منوی فروشگاه</a></li>
-            <li><a href="#marketing">بازاریابی و محتوا</a></li>
-            <li><a href="#settings">تنظیمات</a></li>
-            <li><a href="#access">دسترسی‌ها</a></li>
-            <li><a href="#storefront">نمایش قیمت در سایت</a></li>
-            <li><a href="#editor">ویرایشگر متن (مقاله / محصول)</a></li>
-        </ul>
-    </nav>
+<nav class="toc" aria-label="فهرست"><h2>فهرست کامل</h2><ul><li><a href="#intro">مقدمه</a></li><li><a href="#workflows">سناریوهای گام‌به‌گام</a></li><li><a href="#pricing">مرجع قیمت‌ها</a></li><li><a href="#dashboard">داشبورد</a></li><li><a href="#products">محصولات</a></li><li><a href="#categories">دسته‌ها</a></li><li><a href="#brands">برندها</a></li><li><a href="#excel">اکسل</a></li><li><a href="#shipping">حمل و نقل</a></li><li><a href="#coupons">کوپن</a></li><li><a href="#orders">سفارش و پرداخت</a></li><li><a href="#menus">منوها</a></li><li><a href="#contact-returns-reviews">تماس و نظرات</a></li><li><a href="#marketing">بازاریابی و بلاگ</a></li><li><a href="#widgets">ویجت‌های پیج‌بیلدر</a></li><li><a href="#seo">SEO</a></li><li><a href="#media">رسانه</a></li><li><a href="#traffic">آمار بازدید</a></li><li><a href="#shop-settings">تنظیمات سایت</a></li><li><a href="#sms-gateways">پیامک و درگاه</a></li><li><a href="#system">بک‌آپ و خطا</a></li><li><a href="#access">کاربران و نقش‌ها</a></li><li><a href="#storefront">سمت مشتری</a></li><li><a href="#editor">ویرایشگر</a></li><li><a href="#faq">سوالات رایج</a></li></ul></nav>
+<section class="guide" id="intro" data-guide data-keywords="شروع آموزش ورود ادمین RTL فارسی تیم کارمند"><h2>مقدمه — برای چه کسی است؟</h2>
+<p>این راهنما برای <strong>مدیر فروشگاه، محتواگذار، پشتیبانی و حسابداری</strong> نوشته شده تا بدون دانش فنی با پنل <strong>مدیریت فروشگاه بهار</strong> کار کنند.</p>
+<ul class="compact">
+<li>آدرس پنل: <span class="path">/admin</span> — رابط کاملاً فارسی و راست‌به‌چپ.</li>
+<li>پس از ورود، منوی کناری همهٔ بخش‌ها را نشان می‌دهد (دسترسی‌ها به <em>نقش</em> وابسته است).</li>
+<li>واحد پول در فروش: <strong>تومان</strong> (اعداد صحیح در فرم‌ها).</li>
+<li>برای جستجوی سریع از کادر بالای صفحه استفاده کنید؛ می‌توانید نام منو، نام فیلد، یا کلمهٔ «قیمت» را تایپ کنید.</li>
+</ul>
+<h3>ورود اولیه (محیط نمونه)</h3>
+<p>در seed توسعه: ایمیل <code>admin@baharfc.local</code> و رمز <code>password</code> — در پروداکشن حتماً کاربر و نقش اختصاصی بسازید.</p>
+</section>
+<section class="guide" id="workflows" data-guide data-keywords="گام مرحله محصول سفارش صفحه اصلی کوپن منو بلاگ"><h2>سناریوهای گام‌به‌گام (پرکاربرد)</h2>
+<ol class="steps">
+<li><strong>راه‌اندازی اولیه:</strong> تنظیمات سایت (نام، لوگو، تماس) → درگاه پرداخت (فعال + سندباکس/واقعی) → حمل و نقل → دسته و برند → حداقل یک محصول فعال.</li>
+<li><strong>صفحهٔ اصلی:</strong> بازاریابی → پیج‌بیلدر → صفحهٔ نوع «صفحه اصلی» → وضعیت <em>منتشر شده</em> → ویجت اسلایدر + کاروسل محصول → ذخیره. یا اسلایدر از «اسلایدر صفحه اصلی».</li>
+<li><strong>محصول ساده:</strong> فروشگاه → محصولات → ایجاد → نام، slug، قیمت عادی، تصویر، دسته، منتشر شده → ذخیره.</li>
+<li><strong>محصول رنگی/سایزی:</strong> نوع «متغیر» → ذخیره → تب «تنوع‌ها» → برای هر ترکیب: عنوان، قیمت، موجودی، تصویر اختیاری.</li>
+<li><strong>به‌روزرسانی انبوه قیمت:</strong> ورود اکسل → دانلود نمونه → ستون «قیمت» → آپلود.</li>
+<li><strong>تخفیف:</strong> کدهای تخفیف → نوع درصدی یا ثابت → حداقل سفارش → تاریخ اعتبار شمسی.</li>
+<li><strong>پردازش سفارش:</strong> سفارش‌ها → باز کردن → تغییر وضعیت (پرداخت‌شده → در حال پردازش → ارسال‌شده) → فاکتور.</li>
+<li><strong>مقاله:</strong> مقالات → عنوان، slug، وضعیت منتشر شده، محتوا، سئو، تصویر شاخص.</li>
+<li><strong>منوی هدر:</strong> مدیریت منو → slug برابر <code>header_main</code> → آیتم‌های منو (مگامنو برای سطح اول).</li>
+<li><strong>پیام مشتری:</strong> صندوق تماس → خواندن → تغییر وضعیت + یادداشت داخلی.</li>
+</ol>
+</section>
+<section class="guide" id="pricing" data-guide data-keywords="قیمت تومان subtotal discount shipping total compare کوپن درصد ثابت واریانت"><h2>مرجع کامل قیمت و مبالغ سفارش</h2><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>قیمت عادی (محصول ساده)</td><td><code>products.price</code></td><td>عدد</td><td>بله</td><td>مبلغ فروش در ویترین و سبد.</td></tr><tr><td>قیمت قبل از تخفیف</td><td><code>products.compare_at_price</code></td><td>عدد</td><td>خیر</td><td>اگر بیشتر از قیمت عادی باشد خط‌خورده + درصد تخفیف محاسبه می‌شود.</td></tr><tr><td>قیمت واریانت</td><td><code>product_variants.price</code></td><td>عدد</td><td>بله (هر واریانت)</td><td>برای محصول متغیر؛ مشتری پس از انتخاب گزینه این قیمت را می‌بیند.</td></tr><tr><td>قیمت خط‌خورده واریانت</td><td><code>product_variants.compare_at_price</code></td><td>عدد</td><td>خیر</td><td>مثل محصول ساده، per-variant.</td></tr><tr><td>هزینه ارسال</td><td><code>shipping_methods.price</code></td><td>عدد</td><td>بله</td><td>به مبلغ نهایی checkout اضافه می‌شود.</td></tr><tr><td>مقدار کوپن درصدی</td><td><code>coupons.value + percent</code></td><td>۱–۱۰۰</td><td>بله</td><td>درصد از <code>subtotal</code> (جمع کالا قبل از ارسال).</td></tr><tr><td>مقدار کوپن ثابت</td><td><code>coupons.value + fixed</code></td><td>تومان</td><td>بله</td><td>مبلغ ثابت کسر از سفارش.</td></tr><tr><td>حداقل سفارش کوپن</td><td><code>coupons.min_order_amount</code></td><td>تومان</td><td>خیر</td><td>اگر جمع کالا کمتر باشد کوپن اعمال نمی‌شود.</td></tr><tr><td>جمع کالا</td><td><code>orders.subtotal</code></td><td>تومان</td><td>—</td><td>ثبت‌شده در لحظهٔ خرید؛ تغییر بعدی قیمت محصول سفارش قدیمی را عوض نمی‌کند.</td></tr><tr><td>جمع تخفیف</td><td><code>orders.discount_total</code></td><td>تومان</td><td>—</td><td>ناشی از کوپن.</td></tr><tr><td>هزینه ارسال سفارش</td><td><code>orders.shipping_total</code></td><td>تومان</td><td>—</td><td>کپی از روش ارسال انتخاب‌شده.</td></tr><tr><td>مبلغ نهایی</td><td><code>orders.total</code></td><td>تومان</td><td>—</td><td><span class="formula-inline">subtotal − discount_total + shipping_total</span></td></tr><tr><td>ستون اکسل «قیمت»</td><td><code>price</code></td><td>تومان</td><td>—</td><td>نگاشت مستقیم در ورود اکسل.</td></tr></tbody></table><p class="note">در لیست سفارش‌ها و داشبورد، ستون مبلغ همان <code>total</code> است.</p></section>
+<section class="guide" id="dashboard" data-guide data-keywords="داشبورد فروش نمودار ویجت"><h2>داشبورد</h2><span class="path">/admin</span>
+<ul class="compact">
+<li><strong>فروش (تومان):</strong> جمع سفارش‌های پرداخت‌شده در بازه.</li>
+<li><strong>نمودار ۱۴ روز:</strong> روند فروش روزانه به تومان.</li>
+<li><strong>آخرین سفارش‌ها:</strong> شماره، مشتری، مبلغ، تاریخ — کلیک برای جزئیات.</li>
+<li>هشدار migration در صورت نبود migration روی سرور.</li>
+</ul></section>
+<section class="guide" id="products" data-guide data-keywords="محصول نام slug قیمت واریانت گالری SEO توضیحات"><h2>محصولات — تمام فیلدها</h2><span class="path">/admin/products</span> — ایجاد: <span class="path">/admin/products/create</span>
+<table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>نام محصول</td><td><code>name</code></td><td>متن</td><td>بله</td><td>عنوان نمایشی در سایت و گوگل.</td></tr><tr><td>نامک (پیوند یکتا)</td><td><code>slug</code></td><td>متن</td><td>بله</td><td>بخش آدرس URL؛ فقط لاتین/خط تیره؛ تکراری نباشد.</td></tr><tr><td>توضیح کوتاه</td><td><code>short_description</code></td><td>متن چندخطی</td><td>خیر</td><td>بالای صفحه محصول یا کارت‌ها.</td></tr><tr><td>توضیحات محصول</td><td><code>description</code></td><td>ویرایشگر غنی</td><td>خیر</td><td>HTML؛ تصویر قابل تغییر اندازه؛ اندازه و رنگ متن از تولبار.</td></tr><tr><td>منتشر شده (فعال)</td><td><code>is_active</code></td><td>سوئیچ</td><td>خیر</td><td>خاموش = محصول در سایت دیده نمی‌شود.</td></tr><tr><td>محصول ویژه</td><td><code>is_featured</code></td><td>سوئیچ</td><td>خیر</td><td>برای ویجت‌های «محصولات ویژه» در پیج‌بیلدر.</td></tr><tr><td>ترتیب نمایش</td><td><code>sort_order</code></td><td>عدد</td><td>خیر</td><td>عدد بزرگ‌تر = بالاتر در لیست‌های مرتب‌شده.</td></tr><tr><td>تصویر شاخص</td><td><code>image_path</code></td><td>کتابخانه رسانه</td><td>خیر</td><td>تصویر اصلی کارت محصول.</td></tr><tr><td>نوع محصول</td><td><code>type</code></td><td>لیست</td><td>بله</td><td><code>simple</code> ساده؛ <code>variable</code> متغیر (سایز/رنگ).</td></tr><tr><td>دستهٔ اصلی</td><td><code>category_id</code></td><td>انتخاب دسته</td><td>خیر</td><td>دستهٔ پیش‌فرض فیلتر و breadcrumbs.</td></tr><tr><td>برند</td><td><code>brand_id</code></td><td>انتخاب برند</td><td>خیر</td><td>اختیاری.</td></tr><tr><td>قیمت عادی (تومان)</td><td><code>price</code></td><td>عدد</td><td>بله*</td><td>برای ساده اجباری؛ برای متغیر پایهٔ پشتیبان تا انتخاب واریانت.</td></tr><tr><td>قیمت قبل از تخفیف</td><td><code>compare_at_price</code></td><td>عدد</td><td>خیر</td><td>قیمت خط‌خورده.</td></tr></tbody></table><p class="note">* برای متغیر واقعی، قیمت فروش را در تب واریانت‌ها تنظیم کنید.</p><h3>تب: گالری تصاویر</h3><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>تصویر</td><td><code>path</code></td><td>رسانه</td><td>بله</td><td>هر ردیف یک تصویر اضافه در گالری محصول.</td></tr><tr><td>متن جایگزین (Alt)</td><td><code>alt</code></td><td>متن</td><td>خیر</td><td>سئو و دسترس‌پذیری.</td></tr><tr><td>ترتیب</td><td><code>sort_order</code></td><td>عدد</td><td>خیر</td><td>ترتیب نمایش در گالری.</td></tr></tbody></table><h3>تب: تنوع‌ها (واریانت)</h3><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>عنوان</td><td><code>name</code></td><td>متن</td><td>بله</td><td>مثلاً «سرمه‌ای — سایز M».</td></tr><tr><td>SKU</td><td><code>sku</code></td><td>متن</td><td>خیر</td><td>کد انبار / اکسل.</td></tr><tr><td>تصویر این واریانت</td><td><code>image_path</code></td><td>رسانه</td><td>خیر</td><td>با تغییر رنگ در صفحه محصول عوض می‌شود.</td></tr><tr><td>قیمت (تومان)</td><td><code>price</code></td><td>عدد</td><td>بله</td><td>قیمت فروش این ترکیب.</td></tr><tr><td>قیمت خط‌خورده</td><td><code>compare_at_price</code></td><td>عدد</td><td>خیر</td><td>—</td></tr><tr><td>موجودی</td><td><code>stock</code></td><td>عدد</td><td>خیر</td><td>صفر = ناموجود.</td></tr><tr><td>ترتیب</td><td><code>sort_order</code></td><td>عدد</td><td>خیر</td><td>—</td></tr><tr><td>ویژگی‌ها</td><td><code>options</code></td><td>کلید-مقدار</td><td>خیر</td><td>مثلاً color، size.</td></tr><tr><td>فعال</td><td><code>is_active</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr></tbody></table></section>
+<section class="guide" id="categories" data-guide data-keywords="دسته والد صفحه اصلی پیج بیلدر دسته"><h2>دسته‌بندی‌ها</h2><span class="path">/admin/categories</span><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>نام</td><td><code>name</code></td><td>متن</td><td>بله</td><td>—</td></tr><tr><td>نامک</td><td><code>slug</code></td><td>متن</td><td>بله</td><td>آدرس دسته.</td></tr><tr><td>دسته والد</td><td><code>parent_id</code></td><td>انتخاب</td><td>خیر</td><td>برای درخت دسته‌ها.</td></tr><tr><td>ترتیب</td><td><code>sort_order</code></td><td>عدد</td><td>خیر</td><td>—</td></tr><tr><td>توضیحات</td><td><code>description</code></td><td>متن</td><td>خیر</td><td>در صفحه دسته.</td></tr><tr><td>عنوان SEO</td><td><code>meta_title</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>توضیح SEO</td><td><code>meta_description</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>تصویر</td><td><code>image_path</code></td><td>رسانه</td><td>خیر</td><td>—</td></tr><tr><td>نمایش در نوار دسته صفحه اصلی</td><td><code>show_on_home</code></td><td>سوئیچ</td><td>خیر</td><td>دایرهٔ دسته زیر اسلایدر.</td></tr><tr><td>برچسب دایره‌ای</td><td><code>home_caption</code></td><td>متن</td><td>خیر</td><td>Enter برای خط جدید؛ خالی = نام دسته.</td></tr><tr><td>فعال</td><td><code>is_active</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr><tr><td>صفحه اختصاصی پیج‌بیلدر</td><td><code>storefront_page_enabled</code></td><td>سوئیچ</td><td>خیر</td><td>چیدمان ویجت مخصوص این دسته.</td></tr><tr><td>وضعیت صفحه دسته</td><td><code>storefront_page_status</code></td><td>لیست</td><td>خیر</td><td>پیش‌نویس / منتشر شده.</td></tr><tr><td>ویجت‌های صفحه</td><td><code>storefront_page_blocks</code></td><td>سازنده</td><td>خیر</td><td>مثل پیج‌بیلدر اصلی.</td></tr></tbody></table></section>
+<section class="guide" id="brands" data-guide data-keywords="برند لوگو"><h2>برندها</h2><span class="path">/admin/brands</span><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>نام برند</td><td><code>name</code></td><td>متن</td><td>بله</td><td>—</td></tr><tr><td>نامک</td><td><code>slug</code></td><td>متن</td><td>بله</td><td>—</td></tr><tr><td>توضیحات</td><td><code>description</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>لوگو</td><td><code>logo_path</code></td><td>رسانه</td><td>خیر</td><td>—</td></tr><tr><td>فعال</td><td><code>is_active</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr></tbody></table></section>
+<section class="guide" id="excel" data-guide data-keywords="اکسل import قیمت موجودی code"><h2>ورود اکسل محصولات</h2><span class="path">/admin/product-excel-import</span>
+<p>ستون‌های فارسی رایج: <strong>قیمت</strong>، موجودی، عنوان، code، رنگ، سایز، دسته و… (فایل نمونه را دانلود کنید).</p><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>فایل اکسل</td><td><code>file</code></td><td>آپلود .xlsx</td><td>بله</td><td>فقط xlsx.</td></tr><tr><td>دسته پیش‌فرض</td><td><code>default_category_id</code></td><td>انتخاب</td><td>خیر</td><td>فقط وقتی ردیف جدید است و دسته در اکسل نیست.</td></tr><tr><td>ایجاد در صورت نبود code</td><td><code>allow_create</code></td><td>سوئیچ</td><td>خیر</td><td>پیش‌فرض روشن؛ ردیف جدید محصول/واریانت می‌سازد.</td></tr></tbody></table></section>
+<section class="guide" id="shipping" data-guide data-keywords="ارسال post پیک هزینه"><h2>حمل و نقل</h2><span class="path">/admin/shipping-methods</span><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>نام</td><td><code>name</code></td><td>متن</td><td>بله</td><td>مثلاً پست پیشتاز.</td></tr><tr><td>شناسه</td><td><code>slug</code></td><td>متن</td><td>بله</td><td>لاتین یکتا؛ مثال post-pishtaz.</td></tr><tr><td>هزینه (تومان)</td><td><code>price</code></td><td>عدد</td><td>بله</td><td>مبلغ ثابت در checkout.</td></tr><tr><td>ترتیب</td><td><code>sort_order</code></td><td>عدد</td><td>خیر</td><td>—</td></tr><tr><td>فعال</td><td><code>is_active</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr></tbody></table></section>
+<section class="guide" id="coupons" data-guide data-keywords="کوپن درصد ثابت"><h2>کدهای تخفیف</h2><span class="path">/admin/coupons</span><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>کد</td><td><code>code</code></td><td>متن</td><td>بله</td><td>مشتری همین را در سبد وارد می‌کند.</td></tr><tr><td>نوع</td><td><code>type</code></td><td>لیست</td><td>بله</td><td>درصدی یا مبلغ ثابت.</td></tr><tr><td>مقدار</td><td><code>value</code></td><td>عدد</td><td>بله</td><td>۱–۱۰۰ برای درصد؛ تومان برای ثابت.</td></tr><tr><td>حداقل مبلغ سفارش</td><td><code>min_order_amount</code></td><td>عدد</td><td>خیر</td><td>۰ = بدون شرط.</td></tr><tr><td>سقف استفاده</td><td><code>max_uses</code></td><td>عدد</td><td>خیر</td><td>خالی = نامحدود.</td></tr><tr><td>شروع / پایان اعتبار</td><td><code>starts_at / ends_at</code></td><td>شمسی</td><td>خیر</td><td>خارج از بازه = نامعتبر.</td></tr><tr><td>فعال</td><td><code>is_active</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr></tbody></table></section>
+<section class="guide" id="orders" data-guide data-keywords="سفارش وضعیت فاکتور پرداخت"><h2>سفارش‌ها و پرداخت‌ها</h2><p><span class="path">/admin/orders</span> — فقط ویرایش (ایجاد دستی از پنل محدود است).</p><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>وضعیت</td><td><code>status</code></td><td>لیست</td><td>بله</td><td>در انتظار پرداخت، پرداخت‌شده، در حال پردازش، ارسال‌شده، تحویل‌شده، لغو، ناموفق.</td></tr><tr><td>یادداشت مشتری</td><td><code>customer_note</code></td><td>متن</td><td>—</td><td>فقط خواندنی در پنل.</td></tr></tbody></table><p>اقلام سفارش: قیمت واحد و تعداد در زمان خرید ذخیره شده‌اند. دکمه <strong>فاکتور</strong> برای چاپ.</p><p><span class="path">/admin/payments</span> — لیست تراکنش‌ها: ارجاع، سفارش، درگاه، وضعیت، مبلغ (تومان)، کد پیگیری.</p></section>
+<section class="guide" id="menus" data-guide data-keywords="منو header mega مگامنو"><h2>مدیریت منو</h2><span class="path">/admin/menus</span>
+<p>برای هدر اصلی معمولاً <code>slug = header_main</code>؛ دکمه بنفش هدر: <code>header_cta</code>.</p><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>نام منو</td><td><code>name</code></td><td>متن</td><td>بله</td><td>—</td></tr><tr><td>شناسه (slug)</td><td><code>slug</code></td><td>متن</td><td>بله</td><td>یکتا؛ تعیین محل نمایش در قالب.</td></tr><tr><td>توضیح</td><td><code>description</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>فعال</td><td><code>is_active</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr></tbody></table><h3>آیتم‌های منو (تب)</h3><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>عنوان نمایشی</td><td><code>label</code></td><td>متن</td><td>بله</td><td>متن لینک.</td></tr><tr><td>نوع لینک</td><td><code>item_type</code></td><td>لیست</td><td>بله</td><td>صفحه آماده، دسته، محصول، مقاله، URL دلخواه.</td></tr><tr><td>دسته / محصول / مقاله</td><td><code>category_id / …</code></td><td>انتخاب</td><td>شرطی</td><td>بسته به نوع.</td></tr><tr><td>صفحه</td><td><code>page_key</code></td><td>لیست</td><td>شرطی</td><td>home، products، blog، cart، حساب و…</td></tr><tr><td>پارامترهای آدرس</td><td><code>query_params</code></td><td>کلید-مقدار</td><td>خیر</td><td>برای صفحه محصولات.</td></tr><tr><td>آدرس کامل</td><td><code>custom_url</code></td><td>URL</td><td>شرطی</td><td>برای لینک دلخواه.</td></tr><tr><td>زیرمجموعه</td><td><code>parent_id</code></td><td>انتخاب</td><td>خیر</td><td>زیرمنو / ستون مگامنو.</td></tr><tr><td>مگامنو</td><td><code>is_mega_menu</code></td><td>سوئیچ</td><td>خیر</td><td>فقط سطح اول header_main.</td></tr><tr><td>ترتیب</td><td><code>sort_order</code></td><td>عدد</td><td>خیر</td><td>—</td></tr><tr><td>جداکننده قبل از لینک</td><td><code>show_divider_before</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr><tr><td>تب جدید</td><td><code>open_in_new_tab</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr></tbody></table></section>
+<section class="guide" id="contact-returns-reviews" data-guide data-keywords="تماس مرجوعی نظر پرسش"><h2>تماس، مرجوعی، دیدگاه و پرسش محصول</h2>
+<p><strong>صندوق تماس</strong> <span class="path">/admin/contact-messages</span> — فیلدهای پیام (نام، ایمیل، تلفن، موضوع، متن) فقط خواندنی؛ 
+وضعیت (جدید/خوانده/بایگانی) و <code>admin_note</code> قابل ویرایش.</p>
+<p><strong>مرجوعی‌ها</strong> <span class="path">/admin/return-requests</span> — دلیل مشتری ثابت؛ وضعیت و یادداشت مدیر.</p>
+<p><strong>دیدگاه محصول</strong> — نام، امتیاز ۱–۵، متن، وضعیت تایید.</p>
+<p><strong>پرسش محصول</strong> — پرسش مشتری + فیلد «پاسخ فروشگاه» (ذخیره به‌صورت پاسخ رسمی).</p>
+</section>
+<section class="guide" id="marketing" data-guide data-keywords="اسلایدر بنر مقاله بلاگ پیج بیلدر ویجت کاروسل"><h2>بازاریابی — بنر، بلاگ، پیج‌بیلدر</h2>
+<h3>اسلایدر صفحه اصلی</h3><span class="path">/admin/banners</span><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>عنوان</td><td><code>title</code></td><td>متن</td><td>بله</td><td>—</td></tr><tr><td>زیرعنوان</td><td><code>subtitle</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>تصویر</td><td><code>image_path</code></td><td>رسانه</td><td>خیر</td><td>پیشنهاد ۱۳۸۸×۴۶۳.</td></tr><tr><td>یا آدرس تصویر</td><td><code>image_url</code></td><td>URL</td><td>خیر</td><td>اگر از رسانه استفاده نمی‌کنید.</td></tr><tr><td>لینک کلیک</td><td><code>link_url</code></td><td>URL</td><td>خیر</td><td>—</td></tr><tr><td>ترتیب</td><td><code>sort_order</code></td><td>عدد</td><td>خیر</td><td>قابل جابه‌جایی در لیست.</td></tr><tr><td>فعال</td><td><code>is_active</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr></tbody></table>
+<h3>مقالات</h3><span class="path">/admin/blog-posts</span><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>عنوان</td><td><code>title</code></td><td>متن</td><td>بله</td><td>—</td></tr><tr><td>نامک</td><td><code>slug</code></td><td>متن</td><td>بله</td><td>آدرس مقاله.</td></tr><tr><td>وضعیت</td><td><code>status</code></td><td>لیست</td><td>بله</td><td>پیش‌نویس / منتشر / زمان‌بندی.</td></tr><tr><td>دسته</td><td><code>blog_category_id</code></td><td>انتخاب</td><td>خیر</td><td>—</td></tr><tr><td>نویسنده</td><td><code>author_id</code></td><td>انتخاب</td><td>خیر</td><td>—</td></tr><tr><td>تاریخ انتشار شمسی</td><td><code>published_at</code></td><td>تاریخ</td><td>خیر</td><td>برای زمان‌بندی آینده.</td></tr><tr><td>تصویر شاخص</td><td><code>featured_image_path</code></td><td>رسانه</td><td>خیر</td><td>—</td></tr><tr><td>خلاصه</td><td><code>excerpt</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>محتوا</td><td><code>body</code></td><td>ویرایشگر</td><td>بله</td><td>—</td></tr><tr><td>برچسب‌ها</td><td><code>blogTags</code></td><td>چندانتخابی</td><td>خیر</td><td>قابل ایجاد درجا.</td></tr><tr><td>امکان نظر</td><td><code>allow_comments</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr><tr><td>مطلب ویژه</td><td><code>is_featured</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr></tbody></table><p>دسته‌های بلاگ، برچسب‌ها، و نظرات منوهای جدا در همان گروه بازاریابی دارند.</p>
+<h3>پیج‌بیلدر فروشگاه</h3><span class="path">/admin/shop-pages</span><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>عنوان</td><td><code>title</code></td><td>متن</td><td>بله</td><td>نام داخلی صفحه.</td></tr><tr><td>نوع صفحه</td><td><code>type</code></td><td>لیست</td><td>بله</td><td>صفحه اصلی، ثابت، دسته، بلاگ، فروشگاه، تماس.</td></tr><tr><td>وضعیت انتشار</td><td><code>status</code></td><td>لیست</td><td>بله</td><td>فقط «منتشر شده» در سایت.</td></tr><tr><td>صفحه اصلی فروشگاه</td><td><code>is_home</code></td><td>سوئیچ</td><td>خیر</td><td>فقط نوع home.</td></tr><tr><td>نامک URL</td><td><code>slug</code></td><td>متن</td><td>شرطی</td><td>صفحات ثابت: /page/slug.</td></tr><tr><td>دسته</td><td><code>category_id</code></td><td>انتخاب</td><td>شرطی</td><td>هر دسته یک صفحه.</td></tr><tr><td>زمان انتشار</td><td><code>published_at</code></td><td>شمسی</td><td>خیر</td><td>—</td></tr><tr><td>توضیح متا</td><td><code>meta_description</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>ویجت‌ها</td><td><code>blocks</code></td><td>سازنده</td><td>خیر</td><td>جزئیات در بخش زیر.</td></tr></tbody></table></section>
+<section class="guide" id="widgets" data-guide data-keywords="ویجت hero کاروسل grid پیشنهاد شگفت انگیز rich text"><h2>ویجت‌های پیج‌بیلدر (جزئیات)</h2>
+<p>در هر ویجت معمولاً زیربخش <strong>فاصله و استایل</strong> وجود دارد: margin/padding بالا و پایین (۰ تا ۹۶)، عرض (کانتینر / تمام‌عرض)، پس‌زمینه.</p>
+<ul class="compact">
+<li><strong>اسلایدر هیرو:</strong> منبع از بنرهای ادمین یا اسلاید دستی (عنوان، تصویر، لینک).</li>
+<li><strong>کاروسل دسته:</strong> دسته‌های صفحه اصلی یا انتخاب دستی + حد تعداد.</li>
+<li><strong>پیشنهاد شگفت‌انگیز:</strong> عنوان + حد محصول.</li>
+<li><strong>کاروسل محصول:</strong> منبع (دسته، دستی، ویژه، جدید، شگفت‌انگیز) + سبک نمایش + عنوان/زیرعنوان + دکمه «بیشتر».</li>
+<li><strong>شبکه محصول:</strong> مانند کاروسل با ستون‌های ۲/۳/۴.</li>
+<li><strong>متن غنی:</strong> عنوان + بدنه HTML.</li>
+<li><strong>خبرنامه:</strong> عنوان و زیرعنوان.</li>
+<li><strong>بنر تصویری:</strong> تصویر + لینک + alt.</li>
+<li><strong>صفحه دسته:</strong> سرصفحه دسته، لیست کاتالوگ، SEO.</li>
+<li><strong>بلاگ:</strong> سرصفحه و لیست مقالات.</li>
+<li><strong>فرم تماس:</strong> عنوان ویجت.</li>
+</ul>
+</section>
+<section class="guide" id="seo" data-guide data-keywords="سئو متا canonical robots og"><h2>SEO Studio (محصول و مقاله)</h2><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>کلمه کلیدی تمرکز</td><td><code>focus_keyword</code></td><td>متن</td><td>خیر</td><td>۲–۴ واژه؛ چراغ‌های تحلیل سئو.</td></tr><tr><td>کلمات کلیدی مرتبط</td><td><code>meta_keywords</code></td><td>متن</td><td>خیر</td><td>با ویرگول.</td></tr><tr><td>عنوان سئو</td><td><code>meta_title</code></td><td>متن</td><td>خیر</td><td>حدود ۴۰–۷۰ کاراکتر؛ خالی = عنوان اصلی.</td></tr><tr><td>توضیحات متا</td><td><code>meta_description</code></td><td>متن</td><td>خیر</td><td>حدود ۱۲۰–۱۶۰ کاراکتر.</td></tr><tr><td>عنوان اشتراک</td><td><code>og_title</code></td><td>متن</td><td>خیر</td><td>شبکه‌های اجتماعی.</td></tr><tr><td>توضیح اشتراک</td><td><code>og_description</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>تصویر OG</td><td><code>og_image</code></td><td>رسانه</td><td>خیر</td><td>—</td></tr><tr><td>Canonical</td><td><code>canonical_url</code></td><td>URL</td><td>خیر</td><td>اختیاری.</td></tr><tr><td>Robots</td><td><code>robots</code></td><td>لیست</td><td>خیر</td><td>index/noindex و follow/nofollow.</td></tr></tbody></table></section>
+<section class="guide" id="media" data-guide data-keywords="رسانه آپلود alt تصویر"><h2>کتابخانهٔ رسانه</h2>
+<span class="path">/admin/media</span>
+<ul class="compact">
+<li>جستجو، فیلتر نوع (تصویر، ویدیو، صوت، سند)، آپلود چندفایل.</li>
+<li>پنل جزئیات: <strong>عنوان</strong>، <strong>Alt</strong>، <strong>زیرنویس</strong>، <strong>توضیح</strong> — برای سئو و دسترس‌پذیری مهم است.</li>
+<li>همهٔ MediaPickerهای محصول، بنر و بلاگ از همین کتابخانه انتخاب می‌کنند.</li>
+</ul>
+</section>
+<section class="guide" id="traffic" data-guide data-keywords="آمار بازدید analytics CSV"><h2>آمار بازدید</h2>
+<span class="path">/admin/traffic-statistics</span> — نیاز به مجوز <code>analytics.view</code>.
+<p>بازهٔ تاریخ (از / تا) → اعمال. خروجی CSV. کارت‌های خلاصه و جداول پر بازدید (محصول، بلاگ، صفحات).</p>
+</section>
+<section class="guide" id="shop-settings" data-guide data-keywords="تنظیمات سایت لوگو موبایل جستجو فوتر تعمیر"><h2>تنظیمات سایت — تمام فیلدها</h2><span class="path">/admin/shop-settings</span> — دکمه «ذخیره تنظیمات» پایین فرم.<table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>عنوان سایت</td><td><code>site_name</code></td><td>متن</td><td>خیر</td><td>هدر و عنوان مرورگر.</td></tr><tr><td>متن لوگو</td><td><code>logo_wordmark</code></td><td>متن</td><td>خیر</td><td>اگر تصویر لوگو ندارید.</td></tr><tr><td>لوگو</td><td><code>logo_path</code></td><td>رسانه</td><td>خیر</td><td>—</td></tr><tr><td>توضیح کوتاه فروشگاه</td><td><code>site_description</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>توضیح SEO</td><td><code>meta_description</code></td><td>متن</td><td>خیر</td><td>پیش‌فرض متا سایت.</td></tr><tr><td>رنگ تأکید</td><td><code>accent_color</code></td><td>رنگ</td><td>خیر</td><td>برندینگ.</td></tr><tr><td>تلفن / ایمیل تماس</td><td><code>contact_phone / contact_email</code></td><td>متن</td><td>خیر</td><td>در فوتر و تماس.</td></tr><tr><td>نمایش فرم تماس</td><td><code>contact_form_enabled</code></td><td>سوئیچ</td><td>خیر</td><td>صفحه تماس با ما.</td></tr><tr><td>عنوان صفحه تماس</td><td><code>contact_form_title</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>متن بالای فرم</td><td><code>contact_form_intro</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>پیام پس از ارسال</td><td><code>contact_form_success_message</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>فیلد تلفن / اجباری</td><td><code>contact_form_show_phone / require_phone</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr><tr><td>فیلد موضوع / اجباری</td><td><code>contact_form_show_subject / require_subject</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr><tr><td>متن فوتر</td><td><code>footer_text</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>جستجو آیکون موبایل</td><td><code>mobile_header_search_icon</code></td><td>سوئیچ</td><td>خیر</td><td>—</td></tr><tr><td>منوی پایین موبایل</td><td><code>mobile_bottom_nav_enabled</code></td><td>سوئیچ</td><td>خیر</td><td>نوار استیکی.</td></tr><tr><td>آیتم‌های منوی پایین</td><td><code>mobile_bottom_nav_items</code></td><td>چک‌لیست</td><td>خیر</td><td>خانه، دسته، جستجو، سبد، حساب.</td></tr><tr><td>placeholder جستجو موبایل</td><td><code>mobile_search_placeholder</code></td><td>متن</td><td>خیر</td><td>—</td></tr><tr><td>جستجوهای پرتکرار</td><td><code>mobile_search_show_popular + suggestions</code></td><td>سوئیچ / برچسب</td><td>خیر</td><td>کلیک سریع در پنل جستجو.</td></tr><tr><td>گرید دسته در جستجو</td><td><code>mobile_search_show_categories</code></td><td>سوئیچ</td><td>خیر</td><td>تعداد و عنوان قابل تنظیم.</td></tr><tr><td>بنر تبلیغ پنل جستجو</td><td><code>mobile_search_promo_*</code></td><td>متن/لینک</td><td>خیر</td><td>badge، عنوان، دکمه، URL.</td></tr><tr><td>حالت در دست تعمیر</td><td><code>maintenance_enabled</code></td><td>سوئیچ</td><td>خیر</td><td>مشتریان سایت را نمی‌بینند؛ ادمین می‌بیند.</td></tr><tr><td>پیام تعمیر</td><td><code>maintenance_message</code></td><td>متن</td><td>خیر</td><td>—</td></tr></tbody></table></section>
+<section class="guide" id="sms-gateways" data-guide data-keywords="پیامک ippanel otp sms mellat parsian digipay snapp"><h2>پیامک و درگاه پرداخت</h2>
+<h3>تنظیمات پیامک</h3><span class="path">/admin/sms-settings</span><table class="fields"><thead><tr><th>برچسب در ادمین</th><th>نام فنی</th><th>نوع</th><th>اجباری</th><th>توضیح و نکتهٔ عملی</th></tr></thead><tbody><tr><td>درایور</td><td><code>sms_driver</code></td><td>لیست</td><td>خیر</td><td>پیش‌فرض سرور، log، ippanel.</td></tr><tr><td>شماره خط</td><td><code>sms_ippanel_from_number</code></td><td>متن</td><td>خیر</td><td>از دکمه دریافت خطوط.</td></tr><tr><td>کلید API</td><td><code>sms_ippanel_api_key</code></td><td>رمز</td><td>خیر</td><td>خالی = بدون تغییر.</td></tr><tr><td>OTP ورود</td><td><code>sms_otp_enabled + pattern</code></td><td>سوئیچ/متن</td><td>خیر</td><td>کد ورود مشتری.</td></tr><tr><td>SMS پرداخت موفق</td><td><code>sms_order_paid_*</code></td><td>سوئیچ/پترن</td><td>خیر</td><td>متغیرهای سفارش و مبلغ.</td></tr><tr><td>SMS ارسال مرسوله</td><td><code>sms_order_shipped_*</code></td><td>سوئیچ/پترن</td><td>خیر</td><td>—</td></tr></tbody></table>
+<h3>درگاه‌های پرداخت</h3><span class="path">/admin/payment-gateway-settings</span>
+<p>هر درگاه: سوئیچ «فعال در فروشگاه» + فیلدهای اختصاصی (ملت: ترمینال/کاربر/رمز؛ پارسیان: PIN؛ دیجی‌پی و اسنپ‌پی: کلیدها).</p>
+<p>حالت <strong>سندباکس / واقعی</strong> از بالای صفحه — برای تست بدون بانک از سندباکس استفاده کنید.</p>
+</section>
+<section class="guide" id="system" data-guide data-keywords="بکاپ backup خطا log"><h2>بک‌آپ، خطاها، اعلان‌ها</h2>
+<p><strong>بک‌آپ</strong> <span class="path">/admin/backups</span> — دستی دیتابیس و فایل‌ها؛ زمان‌بندی در سرور (cron).</p>
+<p><strong>آرشیو خطاها</strong> <span class="path">/admin/error-logs</span> — انتخاب روز، مشاهده و پاک‌سازی.</p>
+<p><strong>اعلان‌ها</strong> — خلاصهٔ وضعیت ایمیل/پیامک (بدون فرم ویرایش).</p>
+</section>
+<section class="guide" id="access" data-guide data-keywords="نقش permission دسترسی کاربر ادمین"><h2>کاربران، نقش‌ها و مجوزها</h2>
+<p><span class="path">/admin/users</span> — مشتری و کارمند: نام، نام کاربری، موبایل، ایمیل، رمز، سوئیچ «مدیر کل»، نقش کارمند پنل.</p>
+<p><span class="path">/admin/admin-roles</span> — نام نقش، slug انگلیسی، توضیح، لیست مجوزها.</p>
+<p>مجوزهای اصلی (خلاصه): کاتالوگ (محصول/دسته/برند)، فروش (سفارش/کوپن/ارسال/پرداخت)، بازاریابی (بنر/بلاگ/منو/پیج‌بیلدر)، رسانه، تنظیمات، گزارش آمار، تماس.</p>
+<p><strong>مدیر کل</strong> (<code>is_admin</code>) همهٔ مجوزها را دارد بدون نیاز به نقش.</p>
+</section>
+<section class="guide" id="storefront" data-guide data-keywords="مشتری خرید سبد checkout otp ثبت نام"><h2>سمت مشتری — چه می‌بیند؟</h2>
+<ol class="steps">
+<li>مرور دسته / جستجو / صفحه اصلی (پیج‌بیلدر).</li>
+<li>صفحه محصول: انتخاب واریانت → قیمت به‌روز → افزودن به سبد.</li>
+<li>سبد: تغییر تعداد، کوپن (مبلغ/درصد طبق قوانین ادمین).</li>
+<li>ورود: OTP موبایل یا نام کاربری.</li>
+<li>تسویه: آدرس، روش ارسال (هزینه ثابت از ادمین)، خلاصه subtotal/discount/shipping/total.</li>
+<li>پرداخت: درگاه فعال → بازگشت به سایت → وضعیت سفارش.</li>
+<li>حساب کاربری: سفارش‌ها، آدرس‌ها، فاکتور.</li>
+</ol>
+</section>
+<section class="guide" id="editor" data-guide data-keywords="ادیتور اندازه متن رنگ تصویر"><h2>ویرایشگر متن</h2>
+<ul class="compact">
+<li>برگه‌های محصول و مقاله: بولد، ایتالیک، رنگ، اندازه px (۱۰–۹۶)، لیست، جدول، لینک، تصویر از رسانه، تغییر اندازه تصویر.</li>
+<li>پس از تغییر رنگ/اندازه، روی متن انتخاب‌شده اعمال کنید.</li>
+</ul>
+</section>
+<section class="guide" id="faq" data-guide data-keywords="خطا 500 صفحه اصلی symlink کش"><h2>سوالات رایج و عیب‌یابی</h2>
+<ul class="compact">
+<li><strong>صفحه اصلی ۵۰۰:</strong> often <code>npm run build</code> و وجود <code>public/build/manifest.json</code>؛ ویجت کاروسل نیاز به کامپوننت Blade دارد.</li>
+<li><strong>تصویر نمی‌آید:</strong> <code>php artisan storage:link</code> یا <code>baharfc:post-deploy</code>.</li>
+<li><strong>پرداخت تست:</strong> حالت سندباکس درگاه + سفارش آزمایشی.</li>
+<li><strong>کوپن کار نمی‌کند:</strong> حداقل سفارش، تاریخ انقضا، سقف استفاده، حروف کد.</li>
+<li><strong>قیمت در سایت غلط:</strong> برای متغیر، قیمت تب واریانت را چک کنید نه فقط محصول پایه.</li>
+<li><strong>تغییرات تنظیمات سایت دیده نمی‌شود:</strong> ذخیره + پاک‌سازی کش در صورت نیاز.</li>
+</ul>
+</section>
 
-    <section class="guide" id="intro" data-guide
-        data-keywords="شروع ورود ادمین آموزش راهنما /admin مدیریت فروشگاه">
-        <h2>شروع کار</h2>
-        <p>آدرس پنل: <span class="path">/admin</span> — پس از ورود، منوی راست (در RTL) همهٔ بخش‌ها را نشان می‌دهد.</p>
-        <p>واحد پول در تمام سیستم <strong>تومان</strong> است (بدون اعشار ریال در فرم‌های ادمین؛ اعداد صحیح).</p>
-        <p>این فایل را می‌توانید در مرورگر باز کنید یا از مسیر سایت سرو دهید: <span class="path">/docs/rahnamaye-modiriat-frooshgah.html</span></p>
-    </section>
-
-    <section class="guide" id="dash" data-guide
-        data-keywords="داشبورد ویجت فروش نمودار سفارش تومان آمار">
-        <h2>داشبورد</h2>
-        <span class="path">/admin</span>
-        <ul class="compact">
-            <li><strong>فروش (تومان):</strong> جمع مبالغ سفارش‌های پرداخت‌شده در بازهٔ انتخابی.</li>
-            <li><strong>نمودار فروش ۱۴ روز اخیر:</strong> محور عمودی مبلغ به تومان.</li>
-            <li><strong>آخرین سفارش‌ها:</strong> ستون مبلغ = فیلد <code>total</code> هر سفارش.</li>
-        </ul>
-        <p>گزارش بازدید (بدون قیمت): منوی <strong>گزارش‌ها → آمار بازدید</strong> — <span class="path">/admin/traffic-statistics</span></p>
-    </section>
-
-    <section class="guide" id="pricing-master" data-guide
-        data-keywords="قیمت تومان جدول مرجع price compare_at subtotal discount shipping total کوپن متغیر اکسل">
-        <h2>جدول مرجع همهٔ فیلدهای قیمت</h2>
-        <p>برای جستجوی دقیق، نام فیلد انگلیسی در دیتابیس هم در جدول آمده است.</p>
-        <table>
-            <thead>
-                <tr>
-                    <th>بخش</th>
-                    <th>برچسب در ادمین</th>
-                    <th>فیلد / محل</th>
-                    <th class="price-col">واحد / توضیح</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>محصول ساده</td>
-                    <td>قیمت عادی</td>
-                    <td><code>products.price</code></td>
-                    <td class="price-col">تومان — مبلغ فروش فعلی</td>
-                </tr>
-                <tr>
-                    <td>محصول ساده</td>
-                    <td>قیمت قبل از تخفیف</td>
-                    <td><code>products.compare_at_price</code></td>
-                    <td class="price-col">تومان — خط‌خورده در ویترین (اختیاری)</td>
-                </tr>
-                <tr>
-                    <td>محصول متغیر</td>
-                    <td>قیمت (تب متغیرها)</td>
-                    <td><code>product_variants.price</code></td>
-                    <td class="price-col">تومان — برای هر سایز/رنگ جدا</td>
-                </tr>
-                <tr>
-                    <td>محصول متغیر</td>
-                    <td>قیمت خط‌خورده</td>
-                    <td><code>product_variants.compare_at_price</code></td>
-                    <td class="price-col">تومان — اختیاری</td>
-                </tr>
-                <tr>
-                    <td>حمل و نقل</td>
-                    <td>هزینه</td>
-                    <td><code>shipping_methods.price</code></td>
-                    <td class="price-col">تومان — به سفارش اضافه می‌شود</td>
-                </tr>
-                <tr>
-                    <td>کد تخفیف</td>
-                    <td>مقدار (درصدی)</td>
-                    <td><code>coupons.value</code> + type=percent</td>
-                    <td class="price-col">۱ تا ۱۰۰ درصد از جمع کالا</td>
-                </tr>
-                <tr>
-                    <td>کد تخفیف</td>
-                    <td>مقدار (ثابت)</td>
-                    <td><code>coupons.value</code> + type=fixed</td>
-                    <td class="price-col">تومان — کسر از سفارش</td>
-                </tr>
-                <tr>
-                    <td>کد تخفیف</td>
-                    <td>حداقل مبلغ سفارش</td>
-                    <td><code>coupons.min_order_amount</code></td>
-                    <td class="price-col">تومان — شرط اعمال کوپن</td>
-                </tr>
-                <tr>
-                    <td>سفارش</td>
-                    <td>جمع کالا</td>
-                    <td><code>orders.subtotal</code></td>
-                    <td class="price-col">تومان — قبل از تخفیف و ارسال</td>
-                </tr>
-                <tr>
-                    <td>سفارش</td>
-                    <td>جمع تخفیف</td>
-                    <td><code>orders.discount_total</code></td>
-                    <td class="price-col">تومان</td>
-                </tr>
-                <tr>
-                    <td>سفارش</td>
-                    <td>هزینه ارسال</td>
-                    <td><code>orders.shipping_total</code></td>
-                    <td class="price-col">تومان</td>
-                </tr>
-                <tr>
-                    <td>سفارش</td>
-                    <td>مبلغ نهایی</td>
-                    <td><code>orders.total</code></td>
-                    <td class="price-col">تومان — مبلغ قابل پرداخت</td>
-                </tr>
-                <tr>
-                    <td>اکسل</td>
-                    <td>ستون «قیمت»</td>
-                    <td>نگاشت به <code>price</code></td>
-                    <td class="price-col">تومان — به‌روزرسانی یا ایجاد محصول</td>
-                </tr>
-            </tbody>
-        </table>
-        <div class="formula">
-            <strong>فرمول مبلغ نهایی سفارش:</strong><br>
-            <code>total = subtotal − discount_total + shipping_total</code><br>
-            (مقادیر در لحظهٔ ثبت سفارش ذخیره می‌شوند و بعداً تغییر قیمت محصول، سفارش قدیمی را عوض نمی‌کند.)
-        </div>
-    </section>
-
-    <section class="guide" id="products" data-guide
-        data-keywords="محصولات قیمت عادی قبل تخفیف دسته برند SEO انتشار">
-        <h2>محصولات</h2>
-        <span class="path">/admin/products</span>
-        <h3>بخش قیمت‌گذاری (ستون چپ فرم)</h3>
-        <ul class="compact">
-            <li><strong>قیمت عادی (تومان)</strong> — اجباری برای محصول ساده؛ حداقل ۰.</li>
-            <li><strong>قیمت قبل از تخفیف</strong> — اگر بزرگ‌تر از قیمت عادی باشد، در سایت خط‌خورده نمایش داده می‌شود.</li>
-        </ul>
-        <h3>سایر بخش‌های همان فرم</h3>
-        <ul class="compact">
-            <li>انتشار: نام، نوع (ساده / متغیر)، فعال، ویژه، ترتیب</li>
-            <li>تصویر محصول، دستهٔ اصلی، برند</li>
-            <li>توضیحات کوتاه و محتوای HTML (ویرایشگر)</li>
-            <li>SEO: عنوان متا، توضیح، کلمهٔ کلیدی، Open Graph</li>
-        </ul>
-        <p>لیست محصولات: ستون <strong>قیمت</strong> همان <code>price</code> است (برای متغیر، قیمت پایهٔ محصول تا زمان انتخاب واریانت).</p>
-    </section>
-
-    <section class="guide" id="variants" data-guide
-        data-keywords="متغیر واریانت سایز رنگ قیمت موجودی SKU stock">
-        <h2>متغیرهای محصول</h2>
-        <span class="path">/admin/products/{id}/edit</span> — تب <strong>متغیرها</strong>
-        <table>
-            <thead><tr><th>فیلد</th><th class="price-col">نقش</th></tr></thead>
-            <tbody>
-                <tr><td>قیمت (تومان)</td><td class="price-col">قیمت فروش این ترکیب (مثلاً سایز L)</td></tr>
-                <tr><td>قیمت خط‌خورده</td><td class="price-col">قیمت قبلی نمایشی</td></tr>
-                <tr><td>موجودی</td><td>تعداد — روی اتمام موجودی، خرید محدود می‌شود</td></tr>
-                <tr><td>SKU</td><td>کد انبار (جستجو در اکسل با کد واردات)</td></tr>
-            </tbody>
-        </table>
-        <p>برای محصول <strong>متغیر</strong> مشتری در صفحهٔ محصول ابتدا گزینه را انتخاب می‌کند؛ قیمت نمایشی از واریانت انتخاب‌شده می‌آید.</p>
-    </section>
-
-    <section class="guide" id="excel" data-guide
-        data-keywords="اکسل import excel قیمت موجودی دسته نمونه دانلود ورود محصولات">
-        <h2>ورود اکسل محصولات</h2>
-        <span class="path">/admin/product-excel-import</span>
-        <p>ستون‌های فارسی مرتبط با قیمت:</p>
-        <ul class="compact">
-            <li><strong>قیمت</strong> → فیلد <code>price</code> (تومان)</li>
-            <li><strong>موجودی</strong> → موجودی واریانت یا محصول (بسته به نوع ردیف)</li>
-        </ul>
-        <p>دکمه <strong>دانلود فایل نمونه</strong> سربرگ‌های استاندارد را دارد. گزینه «ایجاد محصول جدید» در صورت نبودن کد، ردیف جدید می‌سازد.</p>
-    </section>
-
-    <section class="guide" id="shipping" data-guide
-        data-keywords="حمل نقل ارسال هزینه shipping پست پیک">
-        <h2>حمل و نقل</h2>
-        <span class="path">/admin/shipping-methods</span>
-        <ul class="compact">
-            <li><strong>هزینه (تومان)</strong> — مبلغ ثابت اضافه‌شونده در checkout برای آن روش (مثلاً پست پیشتاز، پیک).</li>
-            <li>نام روش و وضعیت فعال/غیرفعال.</li>
-        </ul>
-        <p>مشتری در تسویهٔ حساب یک روش را انتخاب می‌کند؛ <code>shipping_total</code> سفارش از همین مبلغ پر می‌شود.</p>
-    </section>
-
-    <section class="guide" id="coupons" data-guide
-        data-keywords="کد تخفیف کوپن درصدی ثابت حداقل سفارش سقف استفاده">
-        <h2>کدهای تخفیف</h2>
-        <span class="path">/admin/coupons</span>
-        <table>
-            <thead><tr><th>فیلد</th><th class="price-col">توضیح دقیق</th></tr></thead>
-            <tbody>
-                <tr><td>نوع: درصدی</td><td class="price-col">مقدار ۱–۱۰۰ = درصد از جمع کالا (subtotal)</td></tr>
-                <tr><td>نوع: مبلغ ثابت</td><td class="price-col">مقدار = تومان کسر از سفارش</td></tr>
-                <tr><td>حداقل مبلغ سفارش</td><td class="price-col">اگر جمع کالا کمتر باشد، کوپن اعمال نمی‌شود</td></tr>
-                <tr><td>سقف استفاده / تعداد استفاده‌شده</td><td>محدودیت تعداد دفعات کل کوپن</td></tr>
-                <tr><td>شروع / پایان اعتبار (شمسی)</td><td>بازهٔ زمانی</td></tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section class="guide" id="orders" data-guide
-        data-keywords="سفارش پرداخت شده در انتظار فاکتور مبلغ subtotal discount shipping total">
-        <h2>سفارش‌ها</h2>
-        <span class="path">/admin/orders</span>
-        <p>ستون <strong>مبلغ</strong> = <code>total</code> (تومان). در ویرایش سفارش:</p>
-        <ul class="compact">
-            <li>وضعیت سفارش (در انتظار پرداخت، پرداخت‌شده، ارسال‌شده، …)</li>
-            <li>لینک <strong>فاکتور</strong> برای چاپ / PDF</li>
-            <li>اقلام سفارش: هر ردیف قیمت واحد × تعداد در زمان خرید ذخیره شده است</li>
-        </ul>
-        <p>خروجی CSV از لیست سفارش‌ها برای حسابداری.</p>
-    </section>
-
-    <section class="guide" id="payments" data-guide
-        data-keywords="پرداخت درگاه ملت پارسیان دیجی پی اسنپ پی sandbox live سندباکس">
-        <h2>پرداخت‌ها و درگاه‌ها</h2>
-        <p><span class="path">/admin/payments</span> — لیست تراکنش‌ها (مبلغ به تومان، وضعیت، درگاه).</p>
-        <p><span class="path">/admin/payment-gateway-settings</span> — تنظیم درگاه‌ها:</p>
-        <table>
-            <thead><tr><th>درگاه</th><th>شناسه</th><th>یادداشت قیمت</th></tr></thead>
-            <tbody>
-                <tr><td>بانک ملت (به‌پرداخت)</td><td>mellat</td><td class="price-col">مبلغ سفارش بدون کارمزد جدا در پنل</td></tr>
-                <tr><td>بانک پارسیان</td><td>parsian</td><td class="price-col">همان total سفارش</td></tr>
-                <tr><td>دیجی‌پی</td><td>digipay</td><td class="price-col">اقساط / کیف پول — مبلغ کل از سفارش</td></tr>
-                <tr><td>اسنپ‌پی</td><td>snapppay</td><td class="price-col">اقساط — مبلغ کل از سفارش</td></tr>
-            </tbody>
-        </table>
-        <p>حالت <strong>سندباکس</strong> / <strong>واقعی (live)</strong> از بالای صفحهٔ درگاه‌ها؛ در سندباکس پرداخت تست بدون بانک واقعی.</p>
-    </section>
-
-    <section class="guide" id="shop-group" data-guide
-        data-keywords="برند دسته منو تماس مرجوعی دیدگاه پرسش نظر محصول">
-        <h2>سایر منوی «فروشگاه»</h2>
-        <table>
-            <thead><tr><th>منو</th><th>مسیر</th><th>ارتباط با قیمت</th></tr></thead>
-            <tbody>
-                <tr><td>برندها</td><td>/admin/brands</td><td>فقط دسته‌بندی؛ قیمت ندارد</td></tr>
-                <tr><td>دسته‌بندی‌ها</td><td>/admin/categories</td><td>فیلتر ویترین؛ قیمت در محصول است</td></tr>
-                <tr><td>مدیریت منو</td><td>/admin/menus</td><td>لینک به دسته/صفحه</td></tr>
-                <tr><td>صندوق تماس</td><td>/admin/contact-messages</td><td>—</td></tr>
-                <tr><td>مرجوعی‌ها</td><td>/admin/return-requests</td><td>بر اساس مبلغ سفارش اصلی</td></tr>
-                <tr><td>دیدگاه / پرسش محصول</td><td>/admin/product-reviews ، product-questions</td><td>—</td></tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section class="guide" id="marketing" data-guide
-        data-keywords="اسلایدر بنر پیج بیلدر مقاله بلاگ پیشنهاد ویژه کاروسل">
-        <h2>بازاریابی و محتوا</h2>
-        <ul class="compact">
-            <li><strong>اسلایدر صفحه اصلی</strong> — /admin/banners (تصویر و لینک؛ قیمت در خود بنر نیست)</li>
-            <li><strong>پیج‌بیلدر فروشگاه</strong> — /admin/shop-pages — بلوک‌های کاروسل محصول، پیشنهاد ویژه، دسته‌ها: قیمت از <em>محصولات</em> خوانده می‌شود</li>
-            <li><strong>مقالات / دسته / برچسب / نظرات بلاگ</strong> — محتوای آموزشی؛ قیمت کالا ندارد</li>
-            <li><strong>کتابخانهٔ رسانه</strong> — /admin/media-library — تصاویر برای محصول و محتوا</li>
-        </ul>
-    </section>
-
-    <section class="guide" id="settings" data-guide
-        data-keywords="تنظیمات سایت پیامک اعلان بکاپ خطا sms ippanel">
-        <h2>تنظیمات</h2>
-        <ul class="compact">
-            <li><strong>تنظیمات سایت</strong> — نام فروشگاه، لوگو، تماس، فوتر، موبایل، حالت تعمیر (قیمت مستقیم ندارد)</li>
-            <li><strong>تنظیمات پیامک</strong> — OTP و پیامک سفارش (مبلغ در متن قالب SMS قابل درج است)</li>
-            <li><strong>اعلان‌ها</strong> — خلاصه کانال‌های ایمیل/پیامک</li>
-            <li><strong>بک‌آپ</strong> — پشتیبان دیتابیس (شامل همهٔ قیمت‌ها)</li>
-            <li><strong>آرشیو خطاها</strong> — لاگ خطای سرور</li>
-        </ul>
-    </section>
-
-    <section class="guide" id="access" data-guide
-        data-keywords="نقش دسترسی کاربر مشتری ادمین permission">
-        <h2>دسترسی‌ها</h2>
-        <ul class="compact">
-            <li><strong>نقش‌های دسترسی</strong> — تعیین چه کسی قیمت/سفارش/درگاه را ببیند یا ویرایش کند</li>
-            <li><strong>مشتریان و کاربران</strong> — حساب خریداران (سقف اعتبار جدا ندارد؛ فقط سفارش‌های خودشان)</li>
-        </ul>
-    </section>
-
-    <section class="guide" id="storefront" data-guide
-        data-keywords="ویترین فروشگاه سایت نمایش تخفیف درصد خط خورده سبد خرید checkout">
-        <h2>نمایش قیمت در فروشگاه (سمت مشتری)</h2>
-        <ul class="compact">
-            <li>صفحهٔ محصول: قیمت فعلی + در صورت وجود <code>compare_at_price</code>، درصد تخفیف محاسبه و نمایش داده می‌شود.</li>
-            <li>کارت محصول در لیست و کاروسل: همان منطق از قیمت محصول یا واریانت پیش‌فرض.</li>
-            <li>سبد خرید: جمع جزء قبل از کوپن.</li>
-            <li>تسویه حساب: انتخاب آدرس، حمل و نقل (هزینه ارسال)، کوپن، سپس مبلغ نهایی و انتخاب درگاه.</li>
-        </ul>
-    </section>
-
-    <section class="guide" id="editor" data-guide
-        data-keywords="ویرایشگر اندازه متن رنگ ادیتور rich editor محتوا مقاله">
-        <h2>ویرایشگر متن (محصول و مقاله)</h2>
-        <ul class="compact">
-            <li>ابزار <strong>اندازه متن</strong> — پنجرهٔ px روی متن انتخاب‌شده (۱۰–۹۶)</li>
-            <li><strong>رنگ متن</strong> — پالت از پیش تعریف‌شده</li>
-            <li>تغییر اندازه تصویر در محتوا — کشیدن گوشه تصویر</li>
-        </ul>
-        <p>قیمت عددی در ویرایشگر نیست؛ فقط قالب‌بندی HTML توضیحات است.</p>
-    </section>
 </main>
-
-<footer>
-    فروشگاه بهار — راهنمای آموزشی پنل مدیریت — به‌روز با ساختار Filament ادمین
-</footer>
-
+<footer>فروشگاه بهار — نسخهٔ راهنمای توسعه‌یافته — برای به‌روزرسانی: <code>python3 scripts/build-admin-training-html.py</code></footer>
 <script>
 (() => {
-    const input = document.getElementById('q')
-    const meta = document.getElementById('meta')
-    const sections = [...document.querySelectorAll('[data-guide]')]
-
-    const normalize = (s) => s
-        .replace(/\u200c/g, '')
-        .replace(/ي/g, 'ی')
-        .replace(/ك/g, 'ک')
-        .toLowerCase()
-        .trim()
-
-    const originals = new Map()
-    sections.forEach((el) => {
-        originals.set(el, el.innerHTML)
+  const input = document.getElementById('q')
+  const meta = document.getElementById('meta')
+  const sections = [...document.querySelectorAll('[data-guide]')]
+  const originals = new Map(sections.map(el => [el, el.innerHTML]))
+  const normalize = s => s.replace(/\u200c/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase().trim()
+  const clear = el => { el.innerHTML = originals.get(el) }
+  const highlight = (el, terms) => {
+    clear(el)
+    let html = el.innerHTML
+    terms.forEach(t => {
+      if (t.length < 2) return
+      const re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','gi')
+      html = html.replace(re,'<mark class="hit">$1</mark>')
     })
-
-    function clearHighlights(el) {
-        el.innerHTML = originals.get(el)
-    }
-
-    function highlight(el, terms) {
-        clearHighlights(el)
-        if (!terms.length) return
-        let html = el.innerHTML
-        terms.forEach((term) => {
-            if (term.length < 2) return
-            const re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi')
-            html = html.replace(re, '<mark class="hit">$1</mark>')
-        })
-        el.innerHTML = html
-    }
-
-    function scoreSection(el, terms) {
-        const hay = normalize(
-            (el.dataset.keywords || '') + ' ' + el.textContent,
-        )
-        return terms.reduce((n, t) => (hay.includes(t) ? n + 1 : n), 0)
-    }
-
-    function filter() {
-        const raw = normalize(input.value)
-        const terms = raw ? raw.split(/\s+/).filter(Boolean) : []
-        let visible = 0
-
-        sections.forEach((el) => {
-            clearHighlights(el)
-            if (!terms.length) {
-                el.classList.remove('hidden')
-                visible++
-                return
-            }
-            const score = scoreSection(el, terms)
-            if (score > 0) {
-                el.classList.remove('hidden')
-                highlight(el, terms)
-                visible++
-            } else {
-                el.classList.add('hidden')
-            }
-        })
-
-        if (!terms.length) {
-            meta.textContent = `${sections.length} بخش — برای جستجو تایپ کنید.`
-        } else if (visible === 0) {
-            meta.textContent = 'نتیجه‌ای یافت نشد. کلمات دیگری امتحان کنید (مثلاً قیمت، کوپن، درگاه).'
-        } else {
-            meta.textContent = `${visible} بخش مرتبط با «${input.value}».`
-        }
-    }
-
-    input.addEventListener('input', filter)
-    filter()
+    el.innerHTML = html
+  }
+  const score = (el, terms) => {
+    const hay = normalize((el.dataset.keywords||'')+' '+el.textContent)
+    return terms.reduce((n,t) => hay.includes(t) ? n+1 : n, 0)
+  }
+  const filter = () => {
+    const terms = normalize(input.value) ? normalize(input.value).split(/\s+/).filter(Boolean) : []
+    let vis = 0
+    sections.forEach(el => {
+      clear(el)
+      if (!terms.length) { el.classList.remove('hidden'); vis++; return }
+      if (score(el, terms) > 0) { el.classList.remove('hidden'); highlight(el, terms); vis++ }
+      else el.classList.add('hidden')
+    })
+    meta.textContent = !terms.length ? `${sections.length} بخش — جستجو روی عنوان، فیلد و توضیح`
+      : vis ? `${vis} بخش مرتبط` : 'نتیجه‌ای نیست — عبارت دیگر امتحان کنید'
+  }
+  input.addEventListener('input', filter)
+  filter()
 })()
 </script>
 </body>
